@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════
 #  REI ICE // MAGI SYSTEM
-#  Instalador para CachyOS / Arch Linux y Nobara / Fedora
+#  Instalador para CachyOS / Arch Linux / Archcraft y Nobara / Fedora
 #  Hyprland + Noctalia + eww/MAGI + Plasma opcional
 #
 #  Uso (una linea):
@@ -12,6 +12,9 @@
 #    --no-aur        (Arch) No instalar paquetes AUR (eww)
 #    --no-flatpak    No instalar Flatpaks
 #    --with-plasma   Instalar Plasma y el tema REI ICE para KDE
+#    --with-nvidia   Instalar drivers NVIDIA y configurar GPU (auto)
+#    --with-nvidia=hybrid|primary  Forzar modo hibrido o NVIDIA principal
+#    --no-nvidia     No tocar los drivers NVIDIA
 #    --yes           Sin preguntas
 # ═══════════════════════════════════════════════════════════════════════
 set -euo pipefail
@@ -24,6 +27,9 @@ WITH_AUR=1
 WITH_FLATPAK=1
 WITH_PLASMA=0
 ASSUME_YES=0
+NVIDIA_REQ=""
+NVIDIA_DISABLE=0
+NVIDIA_MODE="${REI_NVIDIA_MODE:-auto}"
 
 for arg in "$@"; do
     case "$arg" in
@@ -31,10 +37,13 @@ for arg in "$@"; do
         --no-aur)      WITH_AUR=0 ;;
         --no-flatpak)  WITH_FLATPAK=0 ;;
         --with-plasma) WITH_PLASMA=1 ;;
+        --with-nvidia|--nvidia) NVIDIA_REQ=1; NVIDIA_MODE="${REI_NVIDIA_MODE:-auto}" ;;
+        --with-nvidia=*) NVIDIA_REQ=1; NVIDIA_MODE="${arg#*=}" ;;
+        --no-nvidia)   NVIDIA_REQ=0; NVIDIA_DISABLE=1 ;;
         --yes|-y)      ASSUME_YES=1 ;;
         -h|--help)
             cat <<'EOF'
-REI ICE // MAGI SYSTEM — instalador para CachyOS / Arch y Nobara / Fedora
+REI ICE // MAGI SYSTEM — instalador para CachyOS / Arch / Archcraft y Nobara / Fedora
 
 Uso:
   bash install.sh [opciones]
@@ -44,10 +53,16 @@ Opciones:
   --no-aur        (Arch) No instalar paquetes AUR (eww)
   --no-flatpak    No instalar Flatpaks
   --with-plasma   Instalar Plasma y el tema REI ICE para KDE
+  --with-nvidia   Instalar drivers NVIDIA y configurar la GPU
+  --with-nvidia=hybrid    Portatil: iGPU dibuja el escritorio, NVIDIA bajo demanda
+  --with-nvidia=primary   NVIDIA dibuja todo el escritorio
+  --no-nvidia     No tocar los drivers NVIDIA
   --yes, -y       Sin preguntas
 
 Variables:
   REI_DISTRO=arch|fedora   Forzar la familia de distro (diagnostico)
+  REI_NVIDIA_MODE=hybrid|primary  Modo NVIDIA por defecto
+  REI_GPU=nvidia-580|nvidia-470|nvidia-open|none  Forzar deteccion de GPU
   REI_REPO_URL=<url>       Repositorio alternativo para clonar
   REI_BRANCH=<rama>        Rama a usar (por defecto main)
 EOF
@@ -55,6 +70,11 @@ EOF
         *) echo "Opcion desconocida: $arg" >&2; exit 1 ;;
     esac
 done
+
+case "$NVIDIA_MODE" in
+    auto|hybrid|primary) ;;
+    *) echo "Modo NVIDIA invalido: $NVIDIA_MODE (usa hybrid o primary)." >&2; exit 1 ;;
+esac
 
 # ── Salida con color ────────────────────────────────────────────────────
 C_RESET='\033[0m'; C_CYAN='\033[1;36m'; C_RED='\033[1;31m'
@@ -76,7 +96,7 @@ if [ -z "$DISTRO_FAMILY" ]; then
     elif command -v dnf >/dev/null 2>&1; then
         DISTRO_FAMILY="fedora"
     else
-        die "No se encontro pacman ni dnf. Este instalador soporta CachyOS/Arch y Nobara/Fedora."
+        die "No se encontro pacman ni dnf. Este instalador soporta CachyOS/Arch/Archcraft y Nobara/Fedora."
     fi
 fi
 
@@ -88,7 +108,9 @@ esac
 case "$DISTRO_FAMILY" in
     arch)
         case "${ID:-} ${ID_LIKE:-}" in
-            *cachyos*|*arch*) ;;
+            *archcraft*) log "Detectado Archcraft (base Arch)." ;;
+            *cachyos*) log "Detectado CachyOS (base Arch)." ;;
+            *arch*) log "Detectado Arch Linux." ;;
             *) warn "Distribucion no Arch (${PRETTY_NAME:-desconocida}); se usara pacman y AUR." ;;
         esac ;;
     fedora)
@@ -155,8 +177,134 @@ version_lt() { # version_lt A B  => A < B
     [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" != "$2" ]
 }
 
+# ── Deteccion de GPU (Intel/AMD + NVIDIA hibrida) ──────────────────────
+GPU_NVIDIA=0
+GPU_IGPU=0
+GPU_NAME=""
+GPU_BRANCH=""
+GPU_FORCED=0
+
+detect_gpu() {
+    local dev cls ven
+    if [ -n "${REI_GPU:-}" ]; then
+        GPU_FORCED=1
+        case "$REI_GPU" in
+            nvidia-580)  GPU_NVIDIA=1; GPU_BRANCH="580";  GPU_NAME="NVIDIA (forzada, rama 580xx)" ;;
+            nvidia-470)  GPU_NVIDIA=1; GPU_BRANCH="470";  GPU_NAME="NVIDIA (forzada, rama 470xx)" ;;
+            nvidia-open) GPU_NVIDIA=1; GPU_BRANCH="open"; GPU_NAME="NVIDIA (forzada, open)" ;;
+            none)        GPU_NVIDIA=0 ;;
+            *) warn "REI_GPU desconocido: $REI_GPU"; GPU_FORCED=0 ;;
+        esac
+    fi
+
+    if [ "$GPU_FORCED" -eq 0 ]; then
+        for dev in /sys/bus/pci/devices/*; do
+            [ -r "$dev/class" ] || continue
+            cls="$(cat "$dev/class" 2>/dev/null)"
+            case "$cls" in 0x0300*|0x0302*|0x0380*) ;; *) continue ;; esac
+            ven="$(cat "$dev/vendor" 2>/dev/null)"
+            case "$ven" in
+                0x10de) GPU_NVIDIA=1 ;;
+                0x8086|0x1002) GPU_IGPU=1 ;;
+            esac
+        done
+    fi
+
+    [ "${REI_IGPU:-0}" = "1" ] && GPU_IGPU=1
+
+    if command -v lspci >/dev/null 2>&1; then
+        local lspci_name
+        lspci_name="$(lspci 2>/dev/null \
+            | grep -iE 'VGA compatible|3D controller|Display controller' \
+            | grep -i nvidia | head -1 | sed 's/.*: //' || true)"
+        [ -n "$lspci_name" ] && GPU_NAME="$lspci_name"
+    fi
+
+    [ "$GPU_NVIDIA" -eq 1 ] || return 0
+
+    if [ -z "$GPU_BRANCH" ]; then
+        # GTX 1050 (GP107) es Pascal: usa la rama legacy 580xx, no nvidia-open.
+        case "$GPU_NAME" in
+            *"RTX 50"*|*"RTX PRO"*|*B100*|*B200*)                         GPU_BRANCH="open" ;;
+            *"RTX 40"*|*"RTX 6000 Ada"*|*L4*|*L40*)                      GPU_BRANCH="open" ;;
+            *"RTX 30"*|*A100*|*A2000*|*A4000*|*A5000*|*A6000*|*"RTX A"*)   GPU_BRANCH="open" ;;
+            *"GTX 16"*|*"RTX 20"*|*T400*|*T600*|*T1000*|*T2000*)           GPU_BRANCH="open" ;;
+            *"GTX 10"*|*"GT 10"*|*MX1*|*MX2*|*MX3*|*"Quadro P"*|*"Tesla P"*|*"Titan Xp"*|*"Titan V"*|*GV100*)
+                                                                          GPU_BRANCH="580" ;;
+            *"GTX 9"*|*"GTX 750"*|*"GTX 745"*|*"Quadro M"*|*"Tesla M"*)   GPU_BRANCH="580" ;;
+            *"GTX 7"*|*"GTX 6"*|*"GT 7"*|*"GT 6"*|*"Quadro K"*|*"Tesla K"*) GPU_BRANCH="470" ;;
+            *)                                                            GPU_BRANCH="open" ;;
+        esac
+    fi
+}
+
+resolve_nvidia_mode() {
+    case "$NVIDIA_MODE" in
+        auto)
+            if [ "$GPU_IGPU" -eq 1 ]; then NVIDIA_MODE="hybrid"; else NVIDIA_MODE="primary"; fi ;;
+    esac
+}
+
+# ── Utilidades AUR (Arch / CachyOS / Archcraft) ────────────────────────
+aur_helper() {
+    local helper
+    for helper in paru yay; do
+        if command -v "$helper" >/dev/null 2>&1 && "$helper" --version >/dev/null 2>&1; then
+            echo "$helper"
+            return 0
+        fi
+    done
+}
+
+ensure_aur_helper() {
+    local helper tmp
+    helper="$(aur_helper)"
+    if [ -n "$helper" ]; then echo "$helper"; return 0; fi
+
+    # Archcraft trae yay; si esta roto o desactualizado, se reinstala desde
+    # su propio repositorio antes de compilar nada.
+    if command -v paru >/dev/null 2>&1 || command -v yay >/dev/null 2>&1; then
+        log "El helper AUR no responde; intentando reinstalarlo desde los repos..."
+        $SUDO pacman -S --needed --noconfirm paru >/dev/null 2>&1 \
+            || $SUDO pacman -S --needed --noconfirm yay >/dev/null 2>&1 || true
+        helper="$(aur_helper)"
+        [ -n "$helper" ] && { echo "$helper"; return 0; }
+    fi
+
+    log "No hay helper AUR (paru/yay); instalando yay-bin..."
+    $SUDO pacman -S --needed --noconfirm base-devel git >/dev/null 2>&1 || return 1
+    tmp="$(mktemp -d)"
+    if git clone --depth=1 https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin" \
+        && ( cd "$tmp/yay-bin" && makepkg -si --noconfirm ); then
+        rm -rf "$tmp"
+        helper="$(aur_helper)"
+        [ -n "$helper" ] && { echo "$helper"; return 0; }
+    fi
+    rm -rf "$tmp"
+    return 1
+}
+
+aur_install() {
+    local helper="$1"; shift
+    [ "${#}" -gt 0 ] || return 0
+    case "$helper" in
+        paru) paru -S --needed --noconfirm --sudoloop "$@" ;;
+        yay)  yay  -S --needed --noconfirm --sudoloop "$@" ;;
+        *) return 1 ;;
+    esac
+}
+
+aur_has() {
+    local helper="$1" pkg="$2"
+    "$helper" -Si "$pkg" >/dev/null 2>&1
+}
+
+multilib_enabled() {
+    pacman -Sl multilib 2>/dev/null | grep -q '^multilib lib32-glibc '
+}
+
 # ═══════════════════════════════════════════════════════════════════════
-#  ARCH / CACHYOS
+#  ARCH / CACHYOS / ARCHCRAFT
 # ═══════════════════════════════════════════════════════════════════════
 install_arch() {
     log "Instalando paquetes de los repositorios oficiales..."
@@ -177,28 +325,56 @@ install_arch() {
             || warn "Plasma no se pudo instalar por completo."
     fi
 
+    # Archcraft trae yay; CachyOS y Arch suelen traer paru. Se usa el que
+    # exista y, si no hay ninguno, se compila yay-bin una sola vez.
+    local helper=""
     if [ "$WITH_AUR" -eq 1 ]; then
-        if ! command -v paru >/dev/null 2>&1; then
-            log "paru no esta instalado; intentando instalarlo desde los repos..."
-            $SUDO pacman -S --needed --noconfirm paru base-devel || true
-        fi
+        helper="$(ensure_aur_helper || true)"
 
-        if command -v paru >/dev/null 2>&1; then
+        if [ -n "$helper" ]; then
+            log "Usando helper AUR: $helper"
             log "Instalando paquetes AUR (eww se compila; puede tardar)..."
             local aur_avail=()
             while IFS= read -r pkg; do
-                if paru -Si "$pkg" >/dev/null 2>&1; then aur_avail+=("$pkg"); fi
+                aur_has "$helper" "$pkg" && aur_avail+=("$pkg")
             done < <(read_list "$SRC_DIR/packages/aur.txt")
 
             if [ "${#aur_avail[@]}" -gt 0 ]; then
-                paru -S --needed --noconfirm --sudoloop "${aur_avail[@]}" \
-                    || warn "Algun paquete AUR fallo. Puedes reintentar: paru -S ${aur_avail[*]}"
+                aur_install "$helper" "${aur_avail[@]}" \
+                    || warn "Algun paquete AUR fallo. Puedes reintentar: $helper -S ${aur_avail[*]}"
             fi
         else
-            warn "paru no disponible; se omiten los paquetes AUR."
+            warn "No se pudo preparar un helper AUR; se omiten los paquetes AUR."
         fi
     else
         warn "AUR omitido (--no-aur). eww no se instalara (los widgets MAGI lo necesitan)."
+    fi
+
+    # Noctalia esta en los repos de Arch/CachyOS y en los de Archcraft. En
+    # instantaneas antiguas de Archcraft puede faltar: se compila desde AUR.
+    if ! command -v noctalia >/dev/null 2>&1; then
+        if [ -z "$helper" ] && [ "$WITH_AUR" -eq 1 ]; then
+            helper="$(ensure_aur_helper || true)"
+        fi
+        if [ -n "$helper" ]; then
+            log "Noctalia no esta en los repos; instalando noctalia-git desde AUR..."
+            aur_install "$helper" noctalia-git || warn "No se pudo instalar Noctalia desde AUR."
+        else
+            warn "Noctalia no esta instalado y no hay helper AUR disponible."
+        fi
+    fi
+
+    # Bibata solo esta en los repos de CachyOS; en Arch/Archcraft se obtiene
+    # del AUR.
+    if ! pacman -Q bibata-cursor-theme >/dev/null 2>&1; then
+        if [ -z "$helper" ] && [ "$WITH_AUR" -eq 1 ]; then
+            helper="$(ensure_aur_helper || true)"
+        fi
+        if [ -n "$helper" ] && aur_has "$helper" bibata-cursor-theme; then
+            log "Instalando cursores Bibata desde AUR..."
+            aur_install "$helper" bibata-cursor-theme \
+                || warn "No se pudieron instalar los cursores Bibata."
+        fi
     fi
 }
 
@@ -299,6 +475,272 @@ install_fedora() {
         warn "Noctalia no esta instalado: la barra y los paneles no apareceran."
     fi
 }
+
+# ── NVIDIA en Arch / CachyOS / Archcraft ───────────────────────────────
+NVIDIA_DRIVER_OK=0
+
+install_nvidia_arch() {
+    local branch="$GPU_BRANCH" helper="" k repo_branch=0
+    local -a base_pkgs=(dkms) drv_pkgs=() aur_pkgs=() conflicts=(
+        nvidia nvidia-lts nvidia-dkms nvidia-open nvidia-open-lts nvidia-open-dkms
+        nvidia-utils lib32-nvidia-utils
+        nvidia-580xx-dkms nvidia-580xx-utils lib32-nvidia-580xx-utils
+        nvidia-470xx-dkms nvidia-470xx-utils lib32-nvidia-470xx-utils
+    )
+
+    log "Instalando driver NVIDIA (rama $branch) para ${GPU_NAME:-GPU NVIDIA}..."
+
+    # CachyOS empaqueta las ramas legacy en su repo; Arch/Archcraft las tienen
+    # en AUR. Se prefiere el repo cuando existe (paquetes firmados y sin compilar).
+    if [ "$branch" = "580" ] || [ "$branch" = "470" ]; then
+        if pacman -Si "nvidia-${branch}xx-dkms" >/dev/null 2>&1; then
+            repo_branch=1
+        else
+            helper="$(ensure_aur_helper || true)"
+            if [ -z "$helper" ]; then
+                warn "No hay helper AUR; no se puede instalar la rama $branch. Se conserva el driver actual."
+                return 1
+            fi
+        fi
+    fi
+
+    # Cabeceras de todos los kernels instalados: DKMS compila para cada uno.
+    for k in $(pacman -Qq 2>/dev/null | grep -E '^(linux|linux-[a-z0-9-]+)$' \
+        | grep -vE '^linux-(headers|api-headers|firmware|firmware-[a-z0-9-]+)$'); do
+        pacman -Si "$k-headers" >/dev/null 2>&1 && base_pkgs+=("$k-headers")
+    done
+
+    # Quitar drivers en conflicto (p. ej. nvidia-open en una Pascal) antes de
+    # instalar la rama correcta. Se hace paquete por paquete para no abortar.
+    for k in "${conflicts[@]}"; do
+        $SUDO pacman -Rdd --noconfirm "$k" >/dev/null 2>&1 || true
+    done
+
+    $SUDO pacman -S --needed --noconfirm "${base_pkgs[@]}" \
+        || warn "No se pudieron instalar dkms/cabeceras; el driver puede no compilar."
+
+    case "$branch" in
+        580|470)
+            if [ "$repo_branch" -eq 1 ]; then
+                drv_pkgs=("nvidia-${branch}xx-dkms" "nvidia-${branch}xx-utils")
+                pacman -Si "nvidia-${branch}xx-settings" >/dev/null 2>&1 \
+                    && drv_pkgs+=("nvidia-${branch}xx-settings")
+                multilib_enabled && pacman -Si "lib32-nvidia-${branch}xx-utils" >/dev/null 2>&1 \
+                    && drv_pkgs+=("lib32-nvidia-${branch}xx-utils")
+                log "Instalando NVIDIA ${branch}xx desde los repos..."
+                $SUDO pacman -S --needed --noconfirm "${drv_pkgs[@]}" \
+                    || warn "Fallo la instalacion de NVIDIA ${branch}xx desde los repos."
+            else
+                aur_pkgs=("nvidia-${branch}xx-dkms" "nvidia-${branch}xx-utils")
+                aur_has "$helper" "nvidia-${branch}xx-settings" \
+                    && aur_pkgs+=("nvidia-${branch}xx-settings")
+                multilib_enabled && aur_pkgs+=("lib32-nvidia-${branch}xx-utils")
+                log "Instalando NVIDIA ${branch}xx desde AUR (compilacion DKMS)..."
+                aur_install "$helper" "${aur_pkgs[@]}" \
+                    || warn "Fallo la instalacion de NVIDIA ${branch}xx desde AUR."
+            fi ;;
+        *)
+            drv_pkgs=(nvidia-open-dkms nvidia-utils nvidia-settings)
+            multilib_enabled && drv_pkgs+=(lib32-nvidia-utils)
+            $SUDO pacman -S --needed --noconfirm "${drv_pkgs[@]}" \
+                || warn "Fallo la instalacion de nvidia-open-dkms." ;;
+    esac
+
+    # PRIME Render Offload para portatiles hibridos (prime-run / rei-prime-run).
+    $SUDO pacman -S --needed --noconfirm nvidia-prime >/dev/null 2>&1 \
+        || warn "nvidia-prime no se pudo instalar; usa rei-prime-run."
+
+    if pacman -Qq 2>/dev/null | grep -Eq '^(nvidia-(580xx|470xx)-dkms|nvidia-open-dkms|nvidia-dkms)$' \
+        || command -v nvidia-smi >/dev/null 2>&1; then
+        NVIDIA_DRIVER_OK=1
+    fi
+}
+
+# ── NVIDIA en Nobara / Fedora ──────────────────────────────────────────
+enable_rpmfusion() {
+    local rel
+    rel="$(rpm -E %fedora 2>/dev/null || true)"
+    [ -n "$rel" ] || { warn "No se pudo determinar la version de Fedora."; return 1; }
+    if rpm -q rpmfusion-nonfree-release >/dev/null 2>&1; then
+        return 0
+    fi
+    log "Activando RPM Fusion (free y nonfree)..."
+    $SUDO dnf install -y \
+        "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${rel}.noarch.rpm" \
+        "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${rel}.noarch.rpm" \
+        || { warn "No se pudo activar RPM Fusion."; return 1; }
+}
+
+install_nvidia_fedora() {
+    local branch="$GPU_BRANCH" kver
+    local -a pkgs=(akmods)
+
+    log "Instalando driver NVIDIA (rama $branch) para ${GPU_NAME:-GPU NVIDIA}..."
+    enable_rpmfusion || true
+
+    kver="$(uname -r)"
+    $SUDO dnf install -y "kernel-devel-${kver}" >/dev/null 2>&1 \
+        || $SUDO dnf install -y kernel-devel >/dev/null 2>&1 \
+        || warn "No se pudo instalar kernel-devel; akmods podria fallar."
+
+    case "$branch" in
+        580) pkgs+=(akmod-nvidia-580xx xorg-x11-drv-nvidia-580xx-cuda) ;;
+        470) pkgs+=(akmod-nvidia-470xx xorg-x11-drv-nvidia-470xx-cuda) ;;
+        *)   pkgs+=(akmod-nvidia xorg-x11-drv-nvidia-cuda) ;;
+    esac
+
+    dnf_install_all "${pkgs[@]}"
+
+    if [ "$branch" = "580" ] && ! rpm -q akmod-nvidia-580xx >/dev/null 2>&1; then
+        warn "RPM Fusion no tiene akmod-nvidia-580xx para esta version; probando akmod-nvidia."
+        dnf_install_all akmod-nvidia xorg-x11-drv-nvidia-cuda
+    fi
+
+    command -v akmods >/dev/null 2>&1 && $SUDO akmods --force >/dev/null 2>&1 || true
+
+    if rpm -qa 2>/dev/null | grep -Eq '^(akmod-nvidia-(580xx|470xx)|akmod-nvidia)-[0-9]'; then
+        NVIDIA_DRIVER_OK=1
+    fi
+}
+
+# ── Configuracion NVIDIA por usuario y del sistema ─────────────────────
+configure_nvidia_user() {
+    local mode="$1" gpu_lua="$HOME/.config/hypr/config/gpu.lua"
+
+    mkdir -p "$HOME/.config/hypr/config" "$HOME/.config/uwsm/env.d" "$HOME/.config/environment.d"
+
+    if [ "$mode" = "primary" ]; then
+        cat >"$gpu_lua" <<'EOF'
+-- REI ICE // NVIDIA como GPU principal (generado por install.sh)
+-- La sesion uwsm tambien recibe estas variables desde ~/.config/uwsm/env.d.
+hl.env("GBM_BACKEND", "nvidia-drm")
+hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+hl.env("LIBVA_DRIVER_NAME", "nvidia")
+hl.env("NVD_BACKEND", "direct")
+hl.env("XDG_SESSION_TYPE", "wayland")
+EOF
+        cat >"$HOME/.config/uwsm/env.d/90-rei-nvidia" <<'EOF'
+# REI ICE // NVIDIA como GPU principal
+export GBM_BACKEND=nvidia-drm
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
+export LIBVA_DRIVER_NAME=nvidia
+export NVD_BACKEND=direct
+export XDG_SESSION_TYPE=wayland
+EOF
+        cat >"$HOME/.config/environment.d/90-rei-nvidia.conf" <<'EOF'
+GBM_BACKEND=nvidia-drm
+__GLX_VENDOR_LIBRARY_NAME=nvidia
+LIBVA_DRIVER_NAME=nvidia
+NVD_BACKEND=direct
+XDG_SESSION_TYPE=wayland
+EOF
+        ok "NVIDIA configurado como GPU principal."
+    else
+        cat >"$gpu_lua" <<'EOF'
+-- REI ICE // Portatil hibrido Intel/AMD + NVIDIA (generado por install.sh)
+--
+-- El escritorio se dibuja en la iGPU (menos consumo y sin pantallas negras).
+-- Para ejecutar un programa con la NVIDIA:
+--
+--   rei-prime-run <programa>        (incluido en ~/.local/bin)
+--   prime-run <programa>            (si instalaste nvidia-prime)
+--
+-- Para forzar NVIDIA como GPU principal:
+--   ./install.sh --with-nvidia=primary
+EOF
+        rm -f "$HOME/.config/uwsm/env.d/90-rei-nvidia" \
+              "$HOME/.config/environment.d/90-rei-nvidia.conf"
+        ok "Modo hibrido configurado: iGPU dibuja el escritorio y NVIDIA se usa con rei-prime-run."
+    fi
+}
+
+configure_nvidia_system_arch() {
+    log "Configurando nvidia-drm (modeset) e initramfs..."
+    printf 'options nvidia_drm modeset=1 fbdev=1\n' \
+        | $SUDO tee /etc/modprobe.d/rei-nvidia.conf >/dev/null
+    printf 'blacklist nouveau\noptions nouveau modeset=0\n' \
+        | $SUDO tee /etc/modprobe.d/rei-nouveau.conf >/dev/null
+
+    # Drop-in de mkinitcpio: no se toca /etc/mkinitcpio.conf.
+    $SUDO mkdir -p /etc/mkinitcpio.conf.d
+    printf 'MODULES+=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)\n' \
+        | $SUDO tee /etc/mkinitcpio.conf.d/rei-nvidia.conf >/dev/null
+    $SUDO mkinitcpio -P \
+        || warn "mkinitcpio fallo; ejecuta 'sudo mkinitcpio -P' antes de reiniciar."
+}
+
+configure_nvidia_system_fedora() {
+    log "Configurando nvidia-drm (modeset) y dracut..."
+    printf 'options nvidia_drm modeset=1 fbdev=1\n' \
+        | $SUDO tee /etc/modprobe.d/rei-nvidia.conf >/dev/null
+    printf 'blacklist nouveau\noptions nouveau modeset=0\n' \
+        | $SUDO tee /etc/modprobe.d/rei-nouveau.conf >/dev/null
+
+    if command -v grubby >/dev/null 2>&1; then
+        $SUDO grubby --update-kernel=ALL --args="nvidia_drm.modeset=1" \
+            || warn "grubby fallo; agrega nvidia_drm.modeset=1 a la linea del kernel."
+    else
+        warn "Añade nvidia_drm.modeset=1 a la linea del kernel de tu gestor de arranque."
+    fi
+
+    command -v dracut >/dev/null 2>&1 && { $SUDO dracut -f --regenerate-all \
+        || warn "dracut fallo; ejecuta 'sudo dracut -f --regenerate-all' antes de reiniciar."; }
+}
+
+# ── Deteccion de GPU y decision NVIDIA ─────────────────────────────────
+# pciutils es necesario para leer el nombre comercial de la GPU; en Archcraft
+# suele venir, pero se asegura antes de decidir la rama del driver.
+if ! command -v lspci >/dev/null 2>&1 && [ "$WITH_PACKAGES" -eq 1 ]; then
+    case "$DISTRO_FAMILY" in
+        arch)   $SUDO pacman -S --needed --noconfirm pciutils >/dev/null 2>&1 || true ;;
+        fedora) $SUDO dnf install -y pciutils >/dev/null 2>&1 || true ;;
+    esac
+fi
+
+detect_gpu
+resolve_nvidia_mode
+
+ENABLE_NVIDIA=0
+NVIDIA_ACTIVE=0
+if [ "$GPU_NVIDIA" -eq 1 ]; then
+    log "GPU NVIDIA detectada: ${GPU_NAME:-desconocida} (rama ${GPU_BRANCH})"
+
+    if [ "$NVIDIA_DISABLE" -eq 1 ]; then
+        log "Drivers NVIDIA omitidos (--no-nvidia)."
+    elif [ "$NVIDIA_REQ" = "1" ]; then
+        ENABLE_NVIDIA=1
+    elif [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
+        printf "${C_YEL}"
+        printf "  Se detecto una GPU NVIDIA. Instalar el driver %s y configurar el escritorio en modo %s?\\n" "$GPU_BRANCH" "$NVIDIA_MODE"
+        printf "${C_RESET}"
+        read -r -p "  Instalar NVIDIA? [s/N] " nv_answer
+        [[ "$nv_answer" =~ ^([sSyY]|si|sí)$ ]] && ENABLE_NVIDIA=1
+    else
+        warn "GPU NVIDIA detectada pero no se pedira el driver. Usa --with-nvidia para instalarlo."
+    fi
+else
+    [ "$NVIDIA_REQ" = "1" ] && warn "No se detecto GPU NVIDIA; se omite --with-nvidia."
+fi
+
+if [ "$ENABLE_NVIDIA" -eq 1 ] && [ "$GPU_NVIDIA" -eq 1 ]; then
+    NVIDIA_ACTIVE=1
+    if [ "$WITH_PACKAGES" -eq 1 ]; then
+        case "$DISTRO_FAMILY" in
+            arch)   install_nvidia_arch ;;
+            fedora) install_nvidia_fedora ;;
+        esac
+    else
+        warn "Paquetes omitidos: se configura NVIDIA pero no se instala el driver."
+    fi
+
+    # Si se pidio NVIDIA como principal pero el driver no quedo confirmado,
+    # se deja el modo hibrido: forzar GBM sin driver puede dejar la sesion en negro.
+    if [ "$NVIDIA_MODE" = "primary" ] && [ "$NVIDIA_DRIVER_OK" -eq 0 ] \
+        && ! command -v nvidia-smi >/dev/null 2>&1; then
+        warn "Driver NVIDIA no confirmado; se usara modo hibrido para evitar una pantalla negra."
+        NVIDIA_MODE="hybrid"
+    fi
+fi
 
 # ── Instalacion de paquetes ────────────────────────────────────────────
 if [ "$WITH_PACKAGES" -eq 1 ]; then
@@ -441,6 +883,19 @@ if [ -f "$MONCFG" ]; then
     } >>"$MONCFG"
 fi
 
+# ── NVIDIA: configuracion de usuario y del sistema ─────────────────────
+if [ "$NVIDIA_ACTIVE" -eq 1 ]; then
+    configure_nvidia_user "$NVIDIA_MODE"
+    if [ "$WITH_PACKAGES" -eq 1 ] && [ "$NVIDIA_DRIVER_OK" -eq 1 ]; then
+        case "$DISTRO_FAMILY" in
+            arch)   configure_nvidia_system_arch ;;
+            fedora) configure_nvidia_system_fedora ;;
+        esac
+    else
+        warn "Driver NVIDIA no confirmado: no se modifico el arranque. Revisa 'nvidia-smi' tras reiniciar."
+    fi
+fi
+
 # ── Ajustes segun la distro / sesion ───────────────────────────────────
 # Si no existe una sesion gestionada por uwsm, lanzar apps con uwsm fallaria.
 if command -v uwsm >/dev/null 2>&1 && [ -f /usr/share/wayland-sessions/hyprland-uwsm.desktop ]; then
@@ -495,6 +950,9 @@ printf "  ${C_DIM}Respaldo:${C_RESET} %s\n" "$BACKUP"
 printf "  ${C_DIM}Fondos:${C_RESET}   %s/MAGI\n" "$PICTURES"
 printf "  ${C_DIM}Monitor:${C_RESET}  %s\n" "$M1"
 printf "  ${C_DIM}Sesion:${C_RESET}   %s\n" "$SESSION_HINT"
+if [ "$NVIDIA_ACTIVE" -eq 1 ]; then
+    printf "  ${C_DIM}GPU:${C_RESET}      NVIDIA rama %s, modo %s\n" "$GPU_BRANCH" "$NVIDIA_MODE"
+fi
 printf '\n'
 printf "  ${C_CYAN}Siguiente paso:${C_RESET} cierra sesion y entra a ${C_OK}%s${C_RESET}.\n" "$SESSION_HINT"
 printf "  En el primer inicio se aplican la paleta REI, las plantillas y los fondos.\n"
@@ -503,6 +961,17 @@ printf "  ${C_CYAN}~/.local/bin/magi-autostart${C_RESET}\n"
 printf '\n'
 printf "  ${C_DIM}Atajos: SUPER+Return terminal · SUPER+Space lanzador · SUPER+Q cerrar\n"
 printf "  SUPER+P captura de color · Print region · SUPER+Print pantalla completa${C_RESET}\n\n"
+
+if [ "$NVIDIA_ACTIVE" -eq 1 ]; then
+    printf "  ${C_YEL}NVIDIA:${C_RESET} reinicia el equipo para cargar nvidia-drm y el driver %s.\n" "$GPU_BRANCH"
+    if [ "$NVIDIA_MODE" = "hybrid" ]; then
+        printf "  El escritorio usa la iGPU. Para abrir algo con la NVIDIA:\n"
+        printf "    ${C_CYAN}rei-prime-run <programa>${C_RESET}   (o prime-run si esta instalado)\n"
+    else
+        printf "  NVIDIA dibuja todo el escritorio. Verifica con: ${C_CYAN}hyprctl systeminfo${C_RESET}\n"
+    fi
+    printf "  Comprueba el driver con: ${C_CYAN}nvidia-smi${C_RESET}\n\n"
+fi
 
 if [ "$WITH_PLASMA" -eq 1 ]; then
     printf "  Plasma: el tema REI ICE se aplica al iniciar la sesion de KDE.\n"

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# REI ICE // Ejecuta un programa con la GPU NVIDIA en portatiles hibridos.
+# Equivalente a prime-run de nvidia-prime, pero sin depender del paquete.
+#
+# Uso:
+#   rei-prime-run <programa> [argumentos...]
+#   rei-prime-run kitty
+#   rei-prime-run steam
+set -euo pipefail
+
+if ! command -v nvidia-smi >/dev/null 2>&1; then
+    echo "rei-prime-run: no se encontro el driver NVIDIA (nvidia-smi)." >&2
+    echo "Instala el driver con: ./install.sh --with-nvidia" >&2
+    exit 1
+fi
+
+export __NV_PRIME_RENDER_OFFLOAD=1
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
+export __VK_LAYER_NV_optimus=NVIDIA_only
+
+if [ -f /usr/share/glvnd/egl_vendor.d/10_nvidia.json ]; then
+    export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+fi
+
+exec "$@"

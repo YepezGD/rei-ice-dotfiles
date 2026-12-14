@@ -49,6 +49,7 @@ brightnessctl
 libnotify
 xdg-user-dirs
 xdg-utils
+pciutils
 dbus-tools
 polkit
 wl-clipboard

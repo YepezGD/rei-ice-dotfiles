@@ -1,0 +1,16 @@
+-- GPU / NVIDIA // REI ICE
+--
+-- Este archivo lo reescribe install.sh segun tu hardware:
+--
+--   Portatil hibrido (Intel/AMD + NVIDIA):
+--     No se fuerza GBM/GLX. El escritorio usa la iGPU y la NVIDIA se usa
+--     por aplicacion con: rei-prime-run <programa>
+--
+--   NVIDIA como GPU principal (--with-nvidia=primary):
+--     hl.env("GBM_BACKEND", "nvidia-drm")
+--     hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+--     hl.env("LIBVA_DRIVER_NAME", "nvidia")
+--     hl.env("NVD_BACKEND", "direct")
+--
+-- En sesiones uwsm las mismas variables viven en ~/.config/uwsm/env.d.
+-- Si no usas uwsm, estas lineas de hl.env se aplican al arrancar Hyprland.

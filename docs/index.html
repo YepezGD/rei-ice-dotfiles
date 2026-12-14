@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>REI ICE // MAGI SYSTEM — Dotfiles para CachyOS, Arch, Nobara y Fedora</title>
-<meta name="description" content="Hyprland, Noctalia, eww/MAGI, fondos y tema completo para CachyOS / Arch Linux y Nobara / Fedora. Instalación en una línea.">
+<title>REI ICE // MAGI SYSTEM — Dotfiles para CachyOS, Arch, Archcraft, Nobara y Fedora</title>
+<meta name="description" content="Hyprland, Noctalia, eww/MAGI, fondos y tema completo para CachyOS / Arch / Archcraft y Nobara / Fedora. Instalación en una línea y soporte NVIDIA híbrido.">
 <meta property="og:title" content="REI ICE // MAGI SYSTEM">
-<meta property="og:description" content="Dotfiles y tema completo para CachyOS / Arch Linux y Nobara / Fedora. Instalación en una línea.">
+<meta property="og:description" content="Dotfiles y tema completo para CachyOS / Arch / Archcraft y Nobara / Fedora. Instalación en una línea y soporte NVIDIA híbrido.">
 <meta property="og:image" content="preview.jpg">
 <meta name="theme-color" content="#0b1118">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -206,17 +206,18 @@
 <main>
   <section class="hero" style="border-top:0">
     <div class="wrap">
-      <div class="kicker">CachyOS · Arch Linux · Nobara · Fedora</div>
+      <div class="kicker">CachyOS · Arch · Archcraft · Nobara · Fedora</div>
       <h1>REI <span class="accent">ICE</span><br><span style="font-size:.42em;letter-spacing:.3em;color:var(--muted)">MAGI SYSTEM</span></h1>
-      <p class="sub">Un escritorio completo con estética <b>NERV / MAGI</b>: Hyprland, Noctalia, widgets eww, terminales, fuentes, fondos y tema para apps. Reinstala <b>CachyOS o Nobara</b> y recupera todo con <b>una línea</b>.</p>
+      <p class="sub">Un escritorio completo con estética <b>NERV / MAGI</b>: Hyprland, Noctalia, widgets eww, terminales, fuentes, fondos y tema para apps. Reinstala <b>CachyOS, Archcraft o Nobara</b> y recupera todo con <b>una línea</b>.</p>
 
       <div class="chips">
         <span class="chip"><b>CachyOS</b> / Arch</span>
+        <span class="chip"><b>Archcraft</b></span>
         <span class="chip"><b>Nobara</b> / Fedora</span>
         <span class="chip"><b>Hyprland</b> Lua</span>
         <span class="chip"><b>Noctalia</b> shell</span>
         <span class="chip"><b>eww</b> MAGI</span>
-        <span class="chip"><b>Plasma</b> opcional</span>
+        <span class="chip"><b>NVIDIA</b> híbrido</span>
       </div>
 
       <div class="install" id="instalar-box">
@@ -227,7 +228,7 @@
           <button class="copy" id="copy" type="button">Copiar</button>
         </div>
       </div>
-      <p class="hint">Reemplaza <code>YepezGD</code> por tu usuario de GitHub. Funciona en CachyOS/Arch y Nobara/Fedora. Tus archivos actuales se respaldan automáticamente.</p>
+      <p class="hint">Reemplaza <code>YepezGD</code> por tu usuario de GitHub. Funciona en CachyOS/Arch, Archcraft y Nobara/Fedora. Tus archivos actuales se respaldan automáticamente.</p>
     </div>
   </section>
 
@@ -267,13 +268,14 @@
       <h2>Tres pasos</h2>
       <div class="steps">
         <div class="step"><div><h3>Sube el repositorio</h3><p>Crea <code>rei-ice-dotfiles</code> en GitHub y sube esta carpeta (o usa <code>gh repo create</code>).</p></div></div>
-        <div class="step"><div><h3>Lanza el comando</h3><p>En CachyOS o Nobara recién instalado, con tu usuario normal:<br><code>bash -c "$(curl -fsSL .../install.sh)"</code></p></div></div>
+        <div class="step"><div><h3>Lanza el comando</h3><p>En CachyOS, Archcraft o Nobara recién instalado, con tu usuario normal:<br><code>bash -c "$(curl -fsSL .../install.sh)"</code></p></div></div>
         <div class="step"><div><h3>Entra a Hyprland</h3><p>Cierra sesión, elige «Hyprland (uwsm-managed)» y espera unos segundos: la paleta, los fondos y los widgets se aplican solos.</p></div></div>
       </div>
 
       <div class="banner">
-        <b>Compatible:</b> CachyOS/Arch con <code>pacman</code> + AUR, y Nobara/Fedora con <code>dnf</code> + COPR.<br>
-        <b>Opciones:</b> <code>--no-flatpak</code> · <code>--no-packages</code> · <code>--no-aur</code> · <code>--with-plasma</code> · <code>--yes</code><br>
+        <b>Compatible:</b> CachyOS/Arch/Archcraft con <code>pacman</code> + AUR, y Nobara/Fedora con <code>dnf</code> + COPR.<br>
+        <b>NVIDIA:</b> detecta portátiles híbridos (GTX 1050 = rama 580xx) y configura PRIME, DKMS y Wayland.<br>
+        <b>Opciones:</b> <code>--no-flatpak</code> · <code>--no-packages</code> · <code>--no-aur</code> · <code>--with-plasma</code> · <code>--with-nvidia</code> · <code>--yes</code><br>
         El instalador respalda lo existente en <code>~/.config-backup-rei-FECHA/</code> antes de tocar nada.
       </div>
 

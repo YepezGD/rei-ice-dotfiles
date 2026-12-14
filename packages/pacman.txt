@@ -54,6 +54,15 @@ brightnessctl
 libnotify
 xdg-user-dirs
 xdg-utils
+pciutils
+linux-firmware
+
+# Graficos: iGPU Intel/AMD (los drivers NVIDIA se instalan aparte con
+# --with-nvidia segun la generacion de la GPU)
+mesa
+vulkan-intel
+intel-media-driver
+libva-utils
 
 # Juegos
 mangohud
