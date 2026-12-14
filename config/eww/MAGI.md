@@ -81,6 +81,9 @@ Guardan en `~/Imágenes/Capturas/` y copian al portapapeles. El script es
 
 ## Pantalla de inicio de sesión (Noctalia Greeter)
 
+> Esta sección aplica a CachyOS/Arch, donde existe `noctalia-greeter`.
+> En Nobara/Fedora se usa el bloqueo integrado de Noctalia.
+
 Estilo **REI ICE** sincronizado con el escritorio:
 
 - Paleta REI oscura fijada en `greeter.toml` (celeste `#5AAEE0`, azul

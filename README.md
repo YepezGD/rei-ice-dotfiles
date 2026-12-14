@@ -2,13 +2,25 @@
 
 ![Vista previa](docs/preview.jpg)
 
-**Dotfiles y tema completo para CachyOS / Arch Linux**: Hyprland con configuración en Lua, barra **Noctalia**, widgets **MAGI/eww**, terminales, GTK/Qt, fuentes, fondos y scripts. Todo se instala con **una sola línea en la terminal**.
+**Dotfiles y tema completo para CachyOS / Arch Linux y Nobara / Fedora**: Hyprland con configuración en Lua, barra **Noctalia**, widgets **MAGI/eww**, terminales, GTK/Qt, fuentes, fondos y scripts. Todo se instala con **una sola línea en la terminal**.
 
 Inspirado en *Neon Genesis Evangelion*: paleta **REI ICE** (azul marino, blanco y celeste, con el rojo de los ojos de Rei como acento) y HUD **NERV/MAGI**.
 
 ```
 Hyprland + Noctalia + eww/MAGI + Kitty + Fish + GTK/Qt + Plasma (opcional)
 ```
+
+---
+
+## Compatibilidad
+
+| Distro | Paquetes | Notas |
+|---|---|---|
+| **CachyOS / Arch Linux** | `pacman` + AUR (`paru`) | Hyprland y Noctalia desde los repos; `eww` se compila desde AUR. |
+| **Nobara / Fedora 44+** | `dnf` + COPR | Hyprland desde `sdegler/hyprland` (respaldo `nett00n/hyprland`); Noctalia oficial; `eww`, `yazi` y Bibata desde COPR. |
+| **Fedora 42/43** | `dnf` + COPR | Noctalia se instala desde `lionheartp/Hyprland` como `noctalia-git`. |
+
+El instalador detecta la distro automáticamente. Necesita **Hyprland ≥ 0.57** porque la configuración está escrita en Lua.
 
 ---
 
@@ -22,21 +34,24 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/TU_USUARIO/rei-ice-dotfi
 
 El instalador:
 
-1. Instala los paquetes de los repos oficiales de CachyOS/Arch.
-2. Instala el paquete AUR `eww` con `paru` (se compila con cargo).
+1. Detecta CachyOS/Arch o Nobara/Fedora.
+2. Instala los paquetes del sistema:
+   - **Arch**: repos oficiales + AUR (`eww`).
+   - **Fedora/Nobara**: activa los COPR necesarios y usa `dnf`.
 3. Instala las apps Flatpak (opcional, se puede omitir).
 4. **Respalda** tu configuración actual en `~/.config-backup-rei-FECHA/`.
 5. Copia configuraciones, scripts, fuentes, fondos y temas.
 6. Detecta tus monitores y genera `variables.lua` + `monitors.lua`.
+7. En Fedora/Nobara instala el prompt **Pure** de Fish con Fisher si el sistema no lo trae.
 
-Al terminar, **cierra sesión y entra a «Hyprland (uwsm-managed)»**. En el primer inicio se aplican automáticamente la paleta REI, las plantillas de apps y los fondos.
+Al terminar, **cierra sesión y entra a «Hyprland (uwsm-managed)»**. Si esa sesión no existe, el instalador ajusta los lanzadores y puedes entrar a **Hyprland** normal. En el primer inicio se aplican automáticamente la paleta REI, las plantillas de apps y los fondos.
 
 ### Opciones
 
 ```bash
 bash install.sh --no-flatpak      # sin Flatpaks
 bash install.sh --no-packages     # solo copiar configuracion
-bash install.sh --no-aur          # sin AUR (sin eww)
+bash install.sh --no-aur          # (Arch) sin AUR, por tanto sin eww
 bash install.sh --with-plasma     # ademas Plasma + tema REI ICE para KDE
 bash install.sh --yes             # sin preguntas
 ```
@@ -69,7 +84,7 @@ cd rei-ice-dotfiles
 
 ## Primer inicio
 
-1. Cierra sesión y elige **Hyprland (uwsm-managed)** en el gestor de sesiones. El perfil `uwsm` es necesario para que los lanzadores funcionen.
+1. Cierra sesión y elige **Hyprland (uwsm-managed)** en el gestor de sesiones. Si no aparece, elige **Hyprland**; el instalador ya dejó los lanzadores sin `uwsm`.
 2. Noctalia arranca sola; a los pocos segundos aparecen los widgets MAGI.
 3. Si la paleta o el fondo no se aplicaron:
 
@@ -98,6 +113,22 @@ hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = "1
 ```
 
 Luego `hyprctl reload` y ajusta `ui_scale` en `~/.config/noctalia/config.toml` si hace falta.
+
+---
+
+## Diferencias entre Arch y Fedora
+
+| Tema | CachyOS / Arch | Nobara / Fedora |
+|---|---|---|
+| **Hyprland** | `hyprland` en repos | COPR `sdegler/hyprland`; si falla, `nett00n/hyprland` |
+| **Noctalia** | `noctalia` en repos | Oficial en Fedora 44+; en 42/43 `noctalia-git` desde `lionheartp/Hyprland` |
+| **eww** | AUR (`paru`) | COPR `varlad/eww` |
+| **Yazi** | `yazi` en repos | COPR `varlad/yazi` |
+| **Cursores Bibata** | `bibata-cursor-theme` | COPR `peterwu/rendezvous` (`bibata-cursor-themes`) |
+| **Prompt Pure** | `fish-pure-prompt` | Se instala con Fisher si falta |
+| **Greeter / Shelly** | `noctalia-greeter` y `shelly` en CachyOS | No disponibles; se usa el bloqueo integrado de Noctalia |
+
+Las listas están en `packages/pacman.txt`, `packages/aur.txt`, `packages/fedora.txt` y `packages/copr.txt`. El instalador tolera paquetes que no existan en tu versión y continúa con el resto.
 
 ---
 
@@ -133,7 +164,7 @@ La lista completa está en `config/hypr/config/binds.lua`.
 
 ```
 rei-ice-dotfiles/
-├── install.sh                 # instalador de una línea
+├── install.sh                 # instalador para Arch y Fedora
 ├── config/                    # espejo de ~/.config
 │   ├── hypr/                  # Hyprland (Lua)
 │   ├── noctalia/              # config + paletas REI / MAGI
@@ -149,7 +180,7 @@ rei-ice-dotfiles/
 ├── wallpapers/                # fondos Rei / NERV
 ├── fonts/Rajdhani/            # fuente OFL incluida
 ├── extras/rei-ayanami/        # temas para apps
-├── packages/                  # listas pacman / AUR / flatpak
+├── packages/                  # pacman / AUR / fedora / COPR / flatpak
 └── docs/                      # landing para GitHub Pages
 ```
 
@@ -195,7 +226,7 @@ python3 ~/.config/magi/make-rei-ice-wallpapers.py
 ./install.sh --with-plasma
 ```
 
-Instala `plasma-meta` y el esquema `REI-ICE`. El tema se aplica al iniciar la sesión de Plasma mediante `~/.config/autostart/rei-ice-plasma.desktop`. Para aplicarlo a mano:
+Instala Plasma (`plasma-meta` en Arch; `plasma-desktop` y `plasma-workspace` en Fedora) y el esquema `REI-ICE`. El tema se aplica al iniciar la sesión de Plasma mediante `~/.config/autostart/rei-ice-plasma.desktop`. Para aplicarlo a mano:
 
 ```bash
 ~/.local/share/rei-ice/apply-plasma.sh
@@ -227,8 +258,8 @@ Los scripts están en `~/.local/bin/magi-*` y `~/.local/bin/rei-ice-first-run`; 
 ## Créditos y licencias
 
 - Configuración y scripts: **MIT** (ver `LICENSE`).
-- Hyprland, Noctalia, eww, Kitty, CachyOS: sus respectivas licencias.
+- Hyprland, Noctalia, eww, Kitty, CachyOS, Nobara y Fedora: sus respectivas licencias.
 - Fuentes: JetBrains Mono, Rajdhani y Adwaita Sans bajo SIL OFL. Rajdhani se incluye en `fonts/Rajdhani/` con su licencia.
 - Los fondos y el arte de Rei Ayanami son **fan art** con fines personales; *Evangelion* y sus personajes pertenecen a sus autores. Si vas a redistribuir el repositorio, revisa los derechos de las imágenes.
 
-Hecho con cariño para que reinstalar CachyOS no signifique perder el escritorio. 🩵
+Hecho con cariño para que reinstalar CachyOS o Nobara no signifique perder el escritorio. 🩵

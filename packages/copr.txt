@@ -1,0 +1,10 @@
+# ── REI ICE // repositorios COPR (Fedora / Nobara) ──────────────────────
+# Hyprland actualizado. Si sdegler/hyprland no esta disponible, el
+# instalador prueba automaticamente nett00n/hyprland.
+sdegler/hyprland
+# Widgets MAGI
+varlad/eww
+# Gestor de archivos Yazi
+varlad/yazi
+# Cursores Bibata
+peterwu/rendezvous

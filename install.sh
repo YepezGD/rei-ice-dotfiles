@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════
-#  REI ICE // MAGI SYSTEM — instalador para CachyOS / Arch Linux
+#  REI ICE // MAGI SYSTEM
+#  Instalador para CachyOS / Arch Linux y Nobara / Fedora
 #  Hyprland + Noctalia + eww/MAGI + Plasma opcional
 #
 #  Uso (una linea):
@@ -8,7 +9,7 @@
 #
 #  Opciones:
 #    --no-packages   No instalar paquetes (solo copiar configuracion)
-#    --no-aur        No instalar paquetes AUR (eww)
+#    --no-aur        (Arch) No instalar paquetes AUR (eww)
 #    --no-flatpak    No instalar Flatpaks
 #    --with-plasma   Instalar Plasma y el tema REI ICE para KDE
 #    --yes           Sin preguntas
@@ -33,17 +34,22 @@ for arg in "$@"; do
         --yes|-y)      ASSUME_YES=1 ;;
         -h|--help)
             cat <<'EOF'
-REI ICE // MAGI SYSTEM — instalador para CachyOS / Arch Linux
+REI ICE // MAGI SYSTEM — instalador para CachyOS / Arch y Nobara / Fedora
 
 Uso:
   bash install.sh [opciones]
 
 Opciones:
   --no-packages   No instalar paquetes (solo copiar configuracion)
-  --no-aur        No instalar paquetes AUR (eww)
+  --no-aur        (Arch) No instalar paquetes AUR (eww)
   --no-flatpak    No instalar Flatpaks
   --with-plasma   Instalar Plasma y el tema REI ICE para KDE
   --yes, -y       Sin preguntas
+
+Variables:
+  REI_DISTRO=arch|fedora   Forzar la familia de distro (diagnostico)
+  REI_REPO_URL=<url>       Repositorio alternativo para clonar
+  REI_BRANCH=<rama>        Rama a usar (por defecto main)
 EOF
             exit 0 ;;
         *) echo "Opcion desconocida: $arg" >&2; exit 1 ;;
@@ -58,24 +64,47 @@ ok()   { printf "${C_OK}[ OK]${C_RESET} %s\n" "$*"; }
 warn() { printf "${C_YEL}[!!]${C_RESET} %s\n" "$*"; }
 die()  { printf "${C_RED}[ERR]${C_RESET} %s\n" "$*" >&2; exit 1; }
 
-# ── Comprobaciones previas ──────────────────────────────────────────────
+# ── Comprobaciones previas y deteccion de distro ───────────────────────
 [ "$(id -u)" -ne 0 ] || die "No ejecutes este script como root. Usa tu usuario normal (sudo se pide solo)."
 
-if ! command -v pacman >/dev/null 2>&1; then
-    die "Este instalador es para CachyOS / Arch Linux (no se encontro pacman)."
+. /etc/os-release 2>/dev/null || true
+
+DISTRO_FAMILY="${REI_DISTRO:-}"
+if [ -z "$DISTRO_FAMILY" ]; then
+    if command -v pacman >/dev/null 2>&1; then
+        DISTRO_FAMILY="arch"
+    elif command -v dnf >/dev/null 2>&1; then
+        DISTRO_FAMILY="fedora"
+    else
+        die "No se encontro pacman ni dnf. Este instalador soporta CachyOS/Arch y Nobara/Fedora."
+    fi
 fi
 
-. /etc/os-release 2>/dev/null || true
-case "${ID:-} ${ID_LIKE:-}" in
-    *cachyos*|*arch*) ;;
-    *) warn "Distribucion no Arch (${PRETTY_NAME:-desconocida}); el script asume pacman y AUR." ;;
+case "$DISTRO_FAMILY" in
+    arch|fedora) ;;
+    *) die "REI_DISTRO invalido: $DISTRO_FAMILY (usa arch o fedora)." ;;
+esac
+
+case "$DISTRO_FAMILY" in
+    arch)
+        case "${ID:-} ${ID_LIKE:-}" in
+            *cachyos*|*arch*) ;;
+            *) warn "Distribucion no Arch (${PRETTY_NAME:-desconocida}); se usara pacman y AUR." ;;
+        esac ;;
+    fedora)
+        case "${ID:-} ${ID_LIKE:-}" in
+            *nobara*) log "Detectado Nobara Linux (base Fedora)." ;;
+            *fedora*) log "Detectado Fedora Linux." ;;
+            *) warn "Distribucion no Fedora/Nobara (${PRETTY_NAME:-desconocida}); se usara dnf y COPR." ;;
+        esac ;;
 esac
 
 if [ "$ASSUME_YES" -eq 0 ]; then
     printf "${C_YEL}"
-    cat <<'EOF'
+    cat <<EOF
   ┌────────────────────────────────────────────────────────────┐
   │  REI ICE // MAGI SYSTEM                                    │
+  │  Distro detectada: ${PRETTY_NAME:-desconocida}
   │  Se instalaran paquetes, configuraciones y temas.          │
   │  Tus archivos actuales se respaldan en ~/.config-backup-*  │
   └────────────────────────────────────────────────────────────┘
@@ -118,12 +147,20 @@ if [ "$WITH_PACKAGES" -eq 1 ] && [ "$(id -u)" -ne 0 ]; then
     trap 'kill "$SUDO_KEEPALIVE" 2>/dev/null || true' EXIT
 fi
 
-# ── Paquetes ────────────────────────────────────────────────────────────
+# ── Utilidades de paquetes ─────────────────────────────────────────────
 read_list() { grep -vE '^[[:space:]]*(#|$)' "$1" | sed 's/[[:space:]]*$//' || true; }
 
-if [ "$WITH_PACKAGES" -eq 1 ]; then
+version_lt() { # version_lt A B  => A < B
+    [ -n "${1:-}" ] || return 1
+    [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" != "$2" ]
+}
+
+# ═══════════════════════════════════════════════════════════════════════
+#  ARCH / CACHYOS
+# ═══════════════════════════════════════════════════════════════════════
+install_arch() {
     log "Instalando paquetes de los repositorios oficiales..."
-    avail=(); missing=()
+    local avail=() missing=()
     while IFS= read -r pkg; do
         if pacman -Si "$pkg" >/dev/null 2>&1; then avail+=("$pkg"); else missing+=("$pkg"); fi
     done < <(read_list "$SRC_DIR/packages/pacman.txt")
@@ -139,33 +176,138 @@ if [ "$WITH_PACKAGES" -eq 1 ]; then
         $SUDO pacman -S --needed --noconfirm plasma-meta kde-gtk-config \
             || warn "Plasma no se pudo instalar por completo."
     fi
-else
-    warn "Paquetes omitidos (--no-packages)."
-fi
 
-# ── AUR ─────────────────────────────────────────────────────────────────
-if [ "$WITH_AUR" -eq 1 ]; then
-    if ! command -v paru >/dev/null 2>&1; then
-        log "paru no esta instalado; intentando instalarlo desde los repos..."
-        $SUDO pacman -S --needed --noconfirm paru base-devel || true
-    fi
+    if [ "$WITH_AUR" -eq 1 ]; then
+        if ! command -v paru >/dev/null 2>&1; then
+            log "paru no esta instalado; intentando instalarlo desde los repos..."
+            $SUDO pacman -S --needed --noconfirm paru base-devel || true
+        fi
 
-    if command -v paru >/dev/null 2>&1; then
-        log "Instalando paquetes AUR (eww se compila; puede tardar)..."
-        aur_avail=()
-        while IFS= read -r pkg; do
-            if paru -Si "$pkg" >/dev/null 2>&1; then aur_avail+=("$pkg"); fi
-        done < <(read_list "$SRC_DIR/packages/aur.txt")
+        if command -v paru >/dev/null 2>&1; then
+            log "Instalando paquetes AUR (eww se compila; puede tardar)..."
+            local aur_avail=()
+            while IFS= read -r pkg; do
+                if paru -Si "$pkg" >/dev/null 2>&1; then aur_avail+=("$pkg"); fi
+            done < <(read_list "$SRC_DIR/packages/aur.txt")
 
-        if [ "${#aur_avail[@]}" -gt 0 ]; then
-            paru -S --needed --noconfirm --sudoloop "${aur_avail[@]}" \
-                || warn "Algun paquete AUR fallo. Puedes reintentar: paru -S ${aur_avail[*]}"
+            if [ "${#aur_avail[@]}" -gt 0 ]; then
+                paru -S --needed --noconfirm --sudoloop "${aur_avail[@]}" \
+                    || warn "Algun paquete AUR fallo. Puedes reintentar: paru -S ${aur_avail[*]}"
+            fi
+        else
+            warn "paru no disponible; se omiten los paquetes AUR."
         fi
     else
-        warn "paru no disponible; se omiten los paquetes AUR."
+        warn "AUR omitido (--no-aur). eww no se instalara (los widgets MAGI lo necesitan)."
     fi
+}
+
+# ═══════════════════════════════════════════════════════════════════════
+#  NOBARA / FEDORA
+# ═══════════════════════════════════════════════════════════════════════
+enable_copr() {
+    local repo="$1"
+    if $SUDO dnf copr enable -y "$repo" >/dev/null 2>&1; then
+        log "COPR activado: $repo"
+        return 0
+    fi
+    warn "No se pudo activar el COPR $repo"
+    return 1
+}
+
+dnf_install_all() {
+    local -a list=("$@")
+    [ "${#list[@]}" -gt 0 ] || return 0
+    if $SUDO dnf install -y --skip-broken --setopt=install_weak_deps=False "${list[@]}"; then
+        return 0
+    fi
+    warn "La instalacion conjunta fallo; reintentando paquete por paquete..."
+    local p
+    for p in "${list[@]}"; do
+        $SUDO dnf install -y "$p" || warn "Omitido (no disponible): $p"
+    done
+}
+
+install_fedora() {
+    # dnf5 (Fedora 41+) necesita dnf5-plugins para `dnf copr`. En dnf4 el
+    # paquete equivalente es dnf-plugins-core. Se prueban por separado para
+    # que el fallo de uno no impida instalar el otro.
+    $SUDO dnf install -y dnf5-plugins >/dev/null 2>&1 \
+        || $SUDO dnf install -y dnf-plugins-core >/dev/null 2>&1 \
+        || warn "No se pudieron instalar los plugins de dnf/copr."
+
+    log "Activando COPRs para Hyprland y complementos..."
+    while IFS= read -r repo; do
+        [ -n "$repo" ] || continue
+        case "$repo" in
+            sdegler/hyprland)
+                enable_copr "$repo" || enable_copr "nett00n/hyprland" \
+                    || warn "Sin COPR de Hyprland; se intentara con los repos de Nobara/Fedora." ;;
+            *) enable_copr "$repo" || true ;;
+        esac
+    done < <(read_list "$SRC_DIR/packages/copr.txt")
+
+    log "Actualizando metadatos de dnf..."
+    $SUDO dnf makecache -y >/dev/null 2>&1 || true
+
+    log "Instalando paquetes de Fedora/Nobara (puede tardar)..."
+    local pkgs=()
+    while IFS= read -r pkg; do pkgs+=("$pkg"); done < <(read_list "$SRC_DIR/packages/fedora.txt")
+    dnf_install_all "${pkgs[@]}"
+
+    # Noctalia es oficial en Fedora 44+. Si no esta, usar el COPR de LionHeartP.
+    if ! command -v noctalia >/dev/null 2>&1; then
+        warn "Noctalia no esta en los repos oficiales; probando el COPR lionheartp/Hyprland..."
+        if enable_copr "lionheartp/Hyprland"; then
+            $SUDO dnf install -y noctalia-git || warn "No se pudo instalar Noctalia."
+        fi
+    fi
+
+    # Plasma opcional (Nobara suele traer KDE ya instalado).
+    if [ "$WITH_PLASMA" -eq 1 ]; then
+        log "Instalando Plasma (tema REI ICE para KDE)..."
+        dnf_install_all plasma-desktop plasma-workspace kf6-kconfig qt6-qttools kde-gtk-config
+    fi
+
+    # Comprobaciones criticas. Si el COPR principal no tenia Hyprland para
+    # esta version de Fedora/Nobara, se prueba el COPR alternativo.
+    if ! command -v hyprland >/dev/null 2>&1 && ! command -v Hyprland >/dev/null 2>&1; then
+        warn "Hyprland no se instalo; probando el COPR alternativo nett00n/hyprland..."
+        if enable_copr "nett00n/hyprland"; then
+            $SUDO dnf install -y hyprland uwsm xdg-desktop-portal-hyprland hyprpicker \
+                || warn "El COPR alternativo tampoco pudo instalar Hyprland."
+        fi
+    fi
+    command -v hyprland >/dev/null 2>&1 || command -v Hyprland >/dev/null 2>&1 \
+        || die "Hyprland no se instalo. Activa el COPR sdegler/hyprland o nett00n/hyprland y reintenta."
+
+    local hv
+    hv="$(rpm -q --qf '%{VERSION}' hyprland 2>/dev/null || true)"
+    if version_lt "$hv" "0.57"; then
+        warn "Hyprland ${hv:-desconocido} es anterior a 0.57; la configuracion Lua puede no cargar."
+        warn "Intentando hyprland-git desde el COPR..."
+        $SUDO dnf install -y --allowerasing hyprland-git \
+            || warn "No se pudo actualizar Hyprland. Actualiza el COPR sdegler/hyprland o nett00n/hyprland."
+    fi
+
+    command -v eww >/dev/null 2>&1 \
+        || warn "eww no esta disponible: los widgets MAGI no arrancaran hasta instalarlo (COPR varlad/eww)."
+
+    if command -v noctalia >/dev/null 2>&1; then
+        ok "Noctalia instalado."
+    else
+        warn "Noctalia no esta instalado: la barra y los paneles no apareceran."
+    fi
+}
+
+# ── Instalacion de paquetes ────────────────────────────────────────────
+if [ "$WITH_PACKAGES" -eq 1 ]; then
+    case "$DISTRO_FAMILY" in
+        arch)   install_arch ;;
+        fedora) install_fedora ;;
+    esac
 else
-    warn "AUR omitido (--no-aur). eww no se instalara (los widgets MAGI lo necesitan)."
+    warn "Paquetes omitidos (--no-packages)."
 fi
 
 # ── Flatpak (opcional) ──────────────────────────────────────────────────
@@ -208,6 +350,13 @@ for entry in "$SRC_DIR"/config/*; do
     mkdir -p "$(dirname "$target")"
     cp -a "$entry" "$target"
 done
+
+# qt6ct guarda la ruta de su esquema de colores con $USER; se resuelve a la
+# ruta real para que funcione con cualquier nombre de usuario y distro.
+QT6CT_CONF="$HOME/.config/qt6ct/qt6ct.conf"
+if [ -f "$QT6CT_CONF" ]; then
+    sed -i "s|/home/\$USER|${HOME//&/\\&}|g" "$QT6CT_CONF"
+fi
 
 # Scripts
 log "Instalando scripts en ~/.local/bin ..."
@@ -292,6 +441,18 @@ if [ -f "$MONCFG" ]; then
     } >>"$MONCFG"
 fi
 
+# ── Ajustes segun la distro / sesion ───────────────────────────────────
+# Si no existe una sesion gestionada por uwsm, lanzar apps con uwsm fallaria.
+if command -v uwsm >/dev/null 2>&1 && [ -f /usr/share/wayland-sessions/hyprland-uwsm.desktop ]; then
+    SESSION_HINT="Hyprland (uwsm-managed)"
+else
+    SESSION_HINT="Hyprland"
+    BINDS="$HOME/.config/hypr/config/binds.lua"
+    if [ -f "$BINDS" ]; then
+        sed -i 's|local launchPrefix = "uwsm app -- "|local launchPrefix = ""|' "$BINDS"
+    fi
+fi
+
 # ── Plantillas con rutas personales ────────────────────────────────────
 if command -v python3 >/dev/null 2>&1; then
     python3 - "$HOME/.local/share/rei-ice/panel.js" "$PICTURES" <<'PY' 2>/dev/null || true
@@ -312,18 +473,30 @@ else
 fi
 chmod +x "$HOME/.local/share/rei-ice/apply-plasma.sh" 2>/dev/null || true
 
-# qt6ct ya usa /home/$USER, no requiere cambios.
-# Fuentes: refresca la cache
+# ── Prompt Pure para Fish (si el sistema no lo trae) ───────────────────
+# Arch/CachyOS lo instala como fish-pure-prompt. En Fedora/Nobara no existe
+# el paquete, asi que se instala con Fisher solo si falta.
+if [ "$WITH_PACKAGES" -eq 1 ] && command -v fish >/dev/null 2>&1; then
+    if ! fish -c 'functions -q _pure' >/dev/null 2>&1; then
+        log "Instalando el prompt Pure para Fish..."
+        fish -c 'curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source; and fisher install pure-fish/pure' >/dev/null 2>&1 \
+            || warn "No se pudo instalar Pure; Fish usara su prompt por defecto."
+    fi
+fi
+
+# qt6ct ya tiene la ruta de usuario resuelta; solo se refresca la cache.
 fc-cache -f >/dev/null 2>&1 || true
 
 # ── Resumen ─────────────────────────────────────────────────────────────
 ok "Configuracion instalada."
 printf '\n'
+printf "  ${C_DIM}Distro:${C_RESET}   %s (%s)\n" "${PRETTY_NAME:-desconocida}" "$DISTRO_FAMILY"
 printf "  ${C_DIM}Respaldo:${C_RESET} %s\n" "$BACKUP"
 printf "  ${C_DIM}Fondos:${C_RESET}   %s/MAGI\n" "$PICTURES"
 printf "  ${C_DIM}Monitor:${C_RESET}  %s\n" "$M1"
+printf "  ${C_DIM}Sesion:${C_RESET}   %s\n" "$SESSION_HINT"
 printf '\n'
-printf "  ${C_CYAN}Siguiente paso:${C_RESET} cierra sesion y entra a ${C_OK}Hyprland (uwsm-managed)${C_RESET}.\n"
+printf "  ${C_CYAN}Siguiente paso:${C_RESET} cierra sesion y entra a ${C_OK}%s${C_RESET}.\n" "$SESSION_HINT"
 printf "  En el primer inicio se aplican la paleta REI, las plantillas y los fondos.\n"
 printf "  Si algo no se aplica, ejecuta: ${C_CYAN}~/.local/bin/rei-ice-first-run${C_RESET} y reinicia eww:\n"
 printf "  ${C_CYAN}~/.local/bin/magi-autostart${C_RESET}\n"

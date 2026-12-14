@@ -30,7 +30,7 @@ git add -A
 if ! git diff --cached --quiet; then
     git -c user.name="${GIT_AUTHOR_NAME:-$USER}" \
         -c user.email="${GIT_AUTHOR_EMAIL:-$USER@users.noreply.github.com}" \
-        commit -m "REI ICE // MAGI SYSTEM: dotfiles para CachyOS"
+        commit -m "REI ICE // MAGI SYSTEM: dotfiles para CachyOS/Arch y Nobara/Fedora"
     echo "→ Commit creado."
 else
     echo "→ No hay cambios que commitear."

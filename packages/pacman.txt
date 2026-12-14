@@ -6,6 +6,7 @@ hyprland
 uwsm
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
+xorg-xwayland
 qt5-wayland
 qt6-wayland
 polkit
@@ -41,15 +42,18 @@ gnome-calculator
 pipewire
 pipewire-pulse
 wireplumber
+pipewire-alsa
 pavucontrol
 playerctl
 networkmanager
 bluez
 bluez-utils
 power-profiles-daemon
+upower
 brightnessctl
 libnotify
 xdg-user-dirs
+xdg-utils
 
 # Juegos
 mangohud
