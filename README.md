@@ -29,7 +29,7 @@ El instalador:
 5. Copia configuraciones, scripts, fuentes, fondos y temas.
 6. Detecta tus monitores y genera `variables.lua` + `monitors.lua`.
 
-Al terminar, **cierra sesión y entra a Hyprland**. En el primer inicio se aplican automáticamente la paleta REI, las plantillas de apps y los fondos.
+Al terminar, **cierra sesión y entra a «Hyprland (uwsm-managed)»**. En el primer inicio se aplican automáticamente la paleta REI, las plantillas de apps y los fondos.
 
 ### Opciones
 
@@ -69,7 +69,7 @@ cd rei-ice-dotfiles
 
 ## Primer inicio
 
-1. Cierra sesión y elige **Hyprland** en el gestor de sesiones.
+1. Cierra sesión y elige **Hyprland (uwsm-managed)** en el gestor de sesiones. El perfil `uwsm` es necesario para que los lanzadores funcionen.
 2. Noctalia arranca sola; a los pocos segundos aparecen los widgets MAGI.
 3. Si la paleta o el fondo no se aplicaron:
 

@@ -323,7 +323,7 @@ printf "  ${C_DIM}Respaldo:${C_RESET} %s\n" "$BACKUP"
 printf "  ${C_DIM}Fondos:${C_RESET}   %s/MAGI\n" "$PICTURES"
 printf "  ${C_DIM}Monitor:${C_RESET}  %s\n" "$M1"
 printf '\n'
-printf "  ${C_CYAN}Siguiente paso:${C_RESET} cierra sesion y entra a ${C_OK}Hyprland${C_RESET}.\n"
+printf "  ${C_CYAN}Siguiente paso:${C_RESET} cierra sesion y entra a ${C_OK}Hyprland (uwsm-managed)${C_RESET}.\n"
 printf "  En el primer inicio se aplican la paleta REI, las plantillas y los fondos.\n"
 printf "  Si algo no se aplica, ejecuta: ${C_CYAN}~/.local/bin/rei-ice-first-run${C_RESET} y reinicia eww:\n"
 printf "  ${C_CYAN}~/.local/bin/magi-autostart${C_RESET}\n"
