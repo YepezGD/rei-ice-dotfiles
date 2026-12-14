@@ -1,0 +1,11 @@
+-- Monitores // REI ICE
+--
+-- Hyprland detecta y coloca los monitores automaticamente. El instalador
+-- escribe aqui un bloque por cada pantalla conectada. Si cambias de monitor,
+-- edita o borra los bloques y vuelve a iniciar sesion.
+--
+-- Ejemplos:
+-- hl.monitor({ output = "eDP-1",    mode = "preferred", position = "auto", scale = "1" })
+-- hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto", scale = "1" })
+--
+-- Para HiDPI (portatiles 2K/4K) prueba scale = "1.5" o "2".

@@ -1,0 +1,11 @@
+com.ktechpit.whatsie
+com.modrinth.ModrinthApp
+com.obsproject.Studio
+com.protonvpn.www
+dev.eden_emu.eden
+io.mrarm.mcpelauncher
+me.proton.Pass
+net.sonobus.SonoBus
+org.DolphinEmu.dolphin-emu
+org.vinegarhq.Sober
+space.bigrat.mocktail

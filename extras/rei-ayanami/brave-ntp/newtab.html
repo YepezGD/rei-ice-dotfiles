@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es" data-accent="ice" data-bg="city">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REI // ICE</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="bg" id="bg" aria-hidden="true"></div>
+
+<div class="fx" aria-hidden="true">
+  <div class="grid"></div>
+  <div class="scan"></div>
+  <div class="sweep"></div>
+  <div class="vignette"></div>
+</div>
+
+<main class="frame" id="frame">
+  <span class="corner tl" aria-hidden="true"></span>
+  <span class="corner tr" aria-hidden="true"></span>
+  <span class="corner bl" aria-hidden="true"></span>
+  <span class="corner br" aria-hidden="true"></span>
+
+  <header class="hud">
+    <div class="brand">
+      <span class="eye" aria-hidden="true">
+        <svg viewBox="0 0 64 64" role="img">
+          <defs>
+            <radialGradient id="eyeG" cx="50%" cy="38%" r="70%">
+              <stop offset="0%" stop-color="#102334"/>
+              <stop offset="100%" stop-color="#070a12"/>
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="url(#eyeG)" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="32" cy="32" r="25.5" fill="none" stroke="#e23a4e" stroke-width="1" opacity="0.55"/>
+          <path d="M12.5 33.5C20.5 21.5 43.5 21.5 51.5 33.5C43.5 41 20.5 41 12.5 33.5Z" fill="#e8f2fa"/>
+          <circle cx="32" cy="32" r="6.4" fill="#e23a4e"/>
+          <circle cx="32" cy="32" r="2.6" fill="#0b1118"/>
+          <circle cx="34.2" cy="30" r="1.2" fill="#ffffff" opacity="0.85"/>
+          <path d="M2 32H9M55 32H62" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <div class="wordmark">REI<span class="slash">//</span>ICE</div>
+        <div class="sub">MAGI SYSTEM · NERV TOKYO-3</div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="hud-cell">
+        <span class="k">LOCAL</span>
+        <span class="v" id="tz">UTC+00:00</span>
+      </div>
+      <div class="hud-cell">
+        <span class="k">SESIÓN</span>
+        <span class="v" id="session">00:00:00</span>
+      </div>
+      <div class="hud-actions">
+        <button class="hud-btn" id="accentBtn" type="button" title="Cambiar acento (T)">
+          <span class="dot"></span><span id="accentLabel">ICE</span>
+        </button>
+        <button class="hud-btn" id="bgBtn" type="button" title="Cambiar fondo (B)">
+          <span class="glyph" aria-hidden="true">▤</span><span id="bgLabel">CITY</span>
+        </button>
+        <button class="hud-btn icon" id="helpBtn" type="button" title="Atajos (?)" aria-label="Ayuda">?</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <div class="eyebrow">
+        <span class="rec" aria-hidden="true"></span>
+        DUTY OFFICER // AYANAMI REI
+        <span class="tag">NERV-00</span>
+      </div>
+
+      <div class="clock" id="clock">
+        <span id="hh">00</span><span class="colon">:</span><span id="mm">00</span><span class="secs" id="ss">00</span>
+      </div>
+
+      <div class="dateline">
+        <span id="date">—</span>
+        <span class="sep">//</span>
+        <span id="week">SEMANA —</span>
+      </div>
+
+      <form class="search" id="searchForm" autocomplete="off">
+        <span class="prompt" aria-hidden="true">&gt;</span>
+        <input id="searchInput" type="text" spellcheck="false" autocomplete="off"
+               placeholder="Busca en Google o escribe una URL…" aria-label="Buscar en Google">
+        <span class="hint focus-hint"><kbd>/</kbd> enfocar</span>
+        <span class="hint"><kbd>↵</kbd> abrir</span>
+        <button class="go" type="submit" aria-label="Buscar">↵</button>
+      </form>
+
+      <nav class="links" id="links" aria-label="Accesos rápidos"></nav>
+    </div>
+
+    <aside class="rail" aria-label="Telemetría decorativa">
+      <div class="rail-head">
+        <span>TELEMETRÍA</span>
+        <span class="live"><i></i>LIVE</span>
+      </div>
+
+      <div class="meters">
+        <div class="meter">
+          <div class="meter-top"><span>SYNC</span><b>99.8%</b></div>
+          <div class="bar"><i style="width:99.8%"></i></div>
+        </div>
+        <div class="meter">
+          <div class="meter-top"><span>ICE CORE</span><b>04</b></div>
+          <div class="bar"><i style="width:72%"></i></div>
+        </div>
+        <div class="meter">
+          <div class="meter-top"><span>LINK</span><b>SECURE</b></div>
+          <div class="bar"><i style="width:88%"></i></div>
+        </div>
+      </div>
+
+      <div class="core" aria-hidden="true">
+        <div class="core-ring">
+          <span class="ring ring-a"></span>
+          <span class="ring ring-b"></span>
+          <span class="core-eye">
+            <svg viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="30" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity=".55"/>
+              <circle cx="32" cy="32" r="25" fill="none" stroke="#e23a4e" stroke-width=".8" opacity=".4"/>
+              <path d="M12.5 33.5C20.5 21.5 43.5 21.5 51.5 33.5C43.5 41 20.5 41 12.5 33.5Z" fill="#e8f2fa" opacity=".92"/>
+              <circle cx="32" cy="32" r="6.4" fill="#e23a4e"/>
+              <circle cx="32" cy="32" r="2.6" fill="#0b1118"/>
+              <path d="M2 32H9M55 32H62" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </div>
+        <div class="core-label">ICE-04 // STANDBY</div>
+      </div>
+
+      <div class="rail-foot">
+        <div class="coords">35.6812° N · 139.7671° E</div>
+        <div class="build">BUILD 00.09.21 · MAGI-01</div>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="hud bottom">
+    <div class="foot-left">NERV <span class="dim">// REI ICE</span> · <span class="dim">NEW TAB v1.0</span></div>
+    <div class="foot-mid" id="magi">
+      <span>MELCHIOR</span><i></i><span>BALTHASAR</span><i></i><span>CASPER</span>
+    </div>
+    <div class="foot-right">
+      <span><kbd>T</kbd> acento</span>
+      <span><kbd>B</kbd> fondo</span>
+      <span><kbd>E</kbd> enlaces</span>
+      <span><kbd>?</kbd> ayuda</span>
+    </div>
+  </footer>
+</main>
+
+<div class="overlay" id="help" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="panel-head">
+      <h2 id="helpTitle">ATAJOS <span class="slash">//</span> REI ICE</h2>
+      <button class="panel-close" data-close type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="help-grid">
+      <div class="help-row"><kbd>/</kbd><span>Enfocar el buscador</span></div>
+      <div class="help-row"><kbd>1</kbd><span>…</span><kbd>8</kbd><span>Abrir acceso rápido</span></div>
+      <div class="help-row"><kbd>T</kbd><span>Cambiar acento ICE / CRIMSON</span></div>
+      <div class="help-row"><kbd>B</kbd><span>Cambiar fondo ICE / CLOSE / CITY</span></div>
+      <div class="help-row"><kbd>E</kbd><span>Editar accesos rápidos</span></div>
+      <div class="help-row"><kbd>Esc</kbd><span>Cerrar ventanas y salir del buscador</span></div>
+      <div class="help-row"><kbd>?</kbd><span>Mostrar esta ayuda</span></div>
+      <div class="help-row"><span class="help-note">Escribe en cualquier sitio para buscar. Una URL se abre directamente.</span></div>
+    </div>
+    <div class="panel-foot">
+      <span>REI // ICE · NTP v1.0</span>
+      <span>MAGI SYSTEM</span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="editor" hidden>
+  <div class="panel editor-panel" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="panel-head">
+      <h2 id="editorTitle">ENLACES <span class="slash">//</span> ACCESOS RÁPIDOS</h2>
+      <button class="panel-close" data-close type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="editor-rows" id="editorRows"></div>
+    <div class="editor-actions">
+      <button class="btn ghost" id="addRow" type="button">+ AÑADIR</button>
+      <button class="btn ghost" id="resetLinks" type="button">RESTAURAR</button>
+      <span class="spacer"></span>
+      <button class="btn" id="cancelEdit" type="button">CANCELAR</button>
+      <button class="btn primary" id="saveEdit" type="button">GUARDAR</button>
+    </div>
+    <div class="panel-foot">
+      <span>Máximo 8 accesos · se guardan en este navegador</span>
+      <span>LOCALSTORAGE</span>
+    </div>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

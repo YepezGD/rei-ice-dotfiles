@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# REI ICE // Primer inicio de sesion
+# Aplica la paleta REI a Noctalia, regenera las plantillas de apps y coloca
+# el fondo Rei que corresponde a cada monitor. Es idempotente: solo hace el
+# trabajo pesado una vez (marcador en ~/.local/state/rei-ice).
+set -u
+
+STATE_DIR="$HOME/.local/state/rei-ice"
+MARKER="$STATE_DIR/first-run.done"
+LOG="$STATE_DIR/first-run.log"
+mkdir -p "$STATE_DIR"
+
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >>"$LOG"; }
+
+# Localiza la carpeta de imagenes real (Imagenes / Pictures / ...)
+PICTURES="$(xdg-user-dir PICTURES 2>/dev/null || true)"
+[ -n "$PICTURES" ] && [ "$PICTURES" != "$HOME" ] || PICTURES="$HOME/Pictures"
+[ -d "$PICTURES/MAGI" ] || PICTURES="$HOME/Imágenes"
+
+[ -f "$MARKER" ] && exit 0
+
+log "=== primer inicio ==="
+
+# Espera a que Noctalia este escuchando (max ~30 s)
+for _ in $(seq 1 30); do
+    if noctalia msg wallpaper-get >/dev/null 2>&1; then break; fi
+    sleep 1
+done
+
+if ! command -v noctalia >/dev/null 2>&1; then
+    log "noctalia no disponible; se omite"
+    exit 0
+fi
+
+# Paleta oficial REI + modo oscuro + plantillas (kitty, btop, GTK, Qt...)
+noctalia msg color-scheme-set custom REI >>"$LOG" 2>&1 || log "fallo color-scheme-set"
+noctalia msg theme-mode-set dark            >>"$LOG" 2>&1 || log "fallo theme-mode-set"
+noctalia msg templates-apply                >>"$LOG" 2>&1 || log "fallo templates-apply"
+
+# Fondo por monitor segun su resolucion
+pick_wallpaper() {
+    local w="$1"
+    if [ "$w" -ge 1600 ] 2>/dev/null; then
+        printf '%s' "$PICTURES/MAGI/rei-ice-1920x1080.png"
+    else
+        printf '%s' "$PICTURES/MAGI/rei-close-1366x768.png"
+    fi
+}
+
+if command -v hyprctl >/dev/null 2>&1; then
+    while IFS=$'\t' read -r name width; do
+        [ -n "$name" ] || continue
+        wp="$(pick_wallpaper "$width")"
+        [ -f "$wp" ] || continue
+        noctalia msg wallpaper-set "$name" "$wp" >>"$LOG" 2>&1 \
+            || log "fallo wallpaper $name"
+        log "wallpaper $name -> $wp"
+    done < <(hyprctl -j monitors 2>/dev/null | python3 -c '
+import json, sys
+try:
+    for m in json.load(sys.stdin):
+        print(f"{m.get(\"name\",\"\")}\t{m.get(\"width\",0)}")
+except Exception:
+    pass
+')
+fi
+
+# Fondo por defecto (por si hyprctl no estaba listo)
+DEFAULT_WP="$PICTURES/MAGI/rei-ice-1920x1080.png"
+[ -f "$DEFAULT_WP" ] && noctalia msg wallpaper-set "$DEFAULT_WP" >>"$LOG" 2>&1 || true
+
+# Sincroniza el greeter de Noctalia si esta disponible
+noctalia msg greeter-sync >>"$LOG" 2>&1 || true
+
+touch "$MARKER"
+log "=== listo ==="

@@ -1,0 +1,153 @@
+;; ─────────────────────────────────────────────────────────────
+;;  MAGI SYSTEM // eww widgets
+;;  Estética NERV/MAGI en blanco y negro
+;; ─────────────────────────────────────────────────────────────
+
+(defpoll time :interval "1s" "date '+%H:%M:%S'")
+(defpoll date :interval "30s" "date '+%a %d.%m.%Y' | tr '[:lower:]' '[:upper:]'")
+(defpoll uptime :interval "5s" "cat $XDG_RUNTIME_DIR/magi/uptime 2>/dev/null || echo '--:--:--'")
+(defpoll load :interval "2s" "cat $XDG_RUNTIME_DIR/magi/load 2>/dev/null || echo '0.00'")
+(defpoll temp :interval "3s" "cat $XDG_RUNTIME_DIR/magi/temp 2>/dev/null || echo '0'")
+(defpoll net_down :interval "2s" "cat $XDG_RUNTIME_DIR/magi/net_down 2>/dev/null || echo '0'")
+(defpoll net_up :interval "2s" "cat $XDG_RUNTIME_DIR/magi/net_up 2>/dev/null || echo '0'")
+(defpoll disk :interval "10s" "cat $XDG_RUNTIME_DIR/magi/disk_detail 2>/dev/null || echo '--'")
+(defpoll swap :interval "5s" "cat $XDG_RUNTIME_DIR/magi/swap 2>/dev/null || echo '0'")
+(defpoll procs :interval "5s" "cat $XDG_RUNTIME_DIR/magi/procs 2>/dev/null || echo '0'")
+(defpoll vol :interval "3s" "cat $XDG_RUNTIME_DIR/magi/vol 2>/dev/null || echo '--'")
+(defpoll media :interval "3s" "cat $XDG_RUNTIME_DIR/magi/media 2>/dev/null || echo 'NO SIGNAL'")
+(defpoll spectrum :interval "120ms" "cat $XDG_RUNTIME_DIR/magi/spectrum 2>/dev/null || echo ''")
+
+(defpoll melchior :interval "2s" "$HOME/.local/bin/magi-meter cpu MELCHIOR 18")
+(defpoll balthasar :interval "2s" "$HOME/.local/bin/magi-meter ram BALTHASAR 18")
+(defpoll caspar :interval "2s" "$HOME/.local/bin/magi-meter disk_d CASPAR 18")
+
+;; ── MAGI CORE ────────────────────────────────────────────────
+(defwindow magi
+  :monitor 0
+  :geometry (geometry :x "15px"
+                     :y "72px"
+                     :width "340px"
+                     :height "158px"
+                     :anchor "top right")
+  :stacking "bg"
+  :focusable false
+  (box :class "panel" :orientation "v" :space-evenly false
+    (box :class "head" :orientation "h" :space-evenly false
+      (label :class "tag" :xalign 0 :text "MAGI SYSTEM")
+      (box :class "head-line" :hexpand true)
+      (label :class "live" :xalign 1 :text "◉ ONLINE")
+    )
+    (label :class "sub" :xalign 0 :text "TOKYO-3 // CENTRAL DOGMA")
+    (label :class "meter melchior" :xalign 0 :text melchior)
+    (label :class "meter balthasar" :xalign 0 :text balthasar)
+    (label :class "meter caspar" :xalign 0 :text caspar)
+    (box :class "foot" :orientation "h" :space-evenly false
+      (label :class "foot-k" :xalign 0 :text "SYNC")
+      (box :class "head-line" :hexpand true)
+      (label :class "foot-v" :xalign 1 :text "98.7% // LINK STABLE")
+    )
+  ))
+
+;; ── RELOJ ───────────────────────────────────────────────────
+(defwindow clock
+  :monitor 0
+  :geometry (geometry :x "15px"
+                     :y "238px"
+                     :width "340px"
+                     :height "130px"
+                     :anchor "top right")
+  :stacking "bg"
+  :focusable false
+  (box :class "panel" :orientation "v" :space-evenly false
+    (box :class "head" :orientation "h" :space-evenly false
+      (label :class "tag" :xalign 0 :text "MAGI_CLOCK")
+      (box :class "head-line" :hexpand true)
+      (label :class "live" :xalign 1 :text "T+00")
+    )
+    (label :class "time" :xalign 0 :text time)
+    (label :class "date" :xalign 0 :text date)
+    (label :class "sub" :xalign 0 :text "NERV HQ // SECTOR 601")
+  ))
+
+;; ── TELEMETRÍA ──────────────────────────────────────────────
+(defwindow telemetry
+  :monitor 0
+  :geometry (geometry :x "15px"
+                     :y "376px"
+                     :width "340px"
+                     :height "202px"
+                     :anchor "top right")
+  :stacking "bg"
+  :focusable false
+  (box :class "panel" :orientation "v" :space-evenly false
+    (box :class "head" :orientation "h" :space-evenly false
+      (label :class "tag" :xalign 0 :text "SYS_STATUS")
+      (box :class "head-line" :hexpand true)
+      (label :class "live" :xalign 1 :text "▮▮▮")
+    )
+    (box :class "row" :orientation "h" :space-evenly false
+      (label :class "k" :xalign 0 :text "UPTIME")
+      (box :class "leader" :hexpand true)
+      (label :class "v" :xalign 1 :text uptime))
+    (box :class "row" :orientation "h" :space-evenly false
+      (label :class "k" :xalign 0 :text "LOAD")
+      (box :class "leader" :hexpand true)
+      (label :class "v" :xalign 1 :text load))
+    (box :class "row" :orientation "h" :space-evenly false
+      (label :class "k" :xalign 0 :text "TEMP")
+      (box :class "leader" :hexpand true)
+      (label :class "v warn" :xalign 1 :text "${temp}°C"))
+    (box :class "row" :orientation "h" :space-evenly false
+      (label :class "k" :xalign 0 :text "NET")
+      (box :class "leader" :hexpand true)
+      (label :class "v net" :xalign 1 :text "↓${net_down}K ↑${net_up}K"))
+    (box :class "row" :orientation "h" :space-evenly false
+      (label :class "k" :xalign 0 :text "DISK")
+      (box :class "leader" :hexpand true)
+      (label :class "v" :xalign 1 :text disk))
+    (box :class "row" :orientation "h" :space-evenly false
+      (label :class "k" :xalign 0 :text "SWAP")
+      (box :class "leader" :hexpand true)
+      (label :class "v" :xalign 1 :text "${swap}%"))
+    (box :class "row" :orientation "h" :space-evenly false
+      (label :class "k" :xalign 0 :text "PROC")
+      (box :class "leader" :hexpand true)
+      (label :class "v" :xalign 1 :text procs))
+    (box :class "row" :orientation "h" :space-evenly false
+      (label :class "k" :xalign 0 :text "VOL")
+      (box :class "leader" :hexpand true)
+      (label :class "v" :xalign 1 :text vol))
+  ))
+
+;; ── MEDIA ───────────────────────────────────────────────────
+(defwindow media
+  :monitor 0
+  :geometry (geometry :x "15px"
+                     :y "586px"
+                     :width "340px"
+                     :height "44px"
+                     :anchor "top right")
+  :stacking "bg"
+  :focusable false
+  (box :class "panel media-panel" :orientation "h" :space-evenly false
+    (label :class "media-icon" :text "♪")
+    (label :class "media-text" :xalign 0 :limit-width 36 :text media)
+  ))
+
+;; ── ESPECTRO / AUDIO ANALYSIS ───────────────────────────────
+(defwindow spectrum
+  :monitor 0
+  :geometry (geometry :x "20px"
+                     :y "20px"
+                     :width "520px"
+                     :height "96px"
+                     :anchor "bottom left")
+  :stacking "bg"
+  :focusable false
+  (box :class "panel" :orientation "v" :space-evenly false
+    (box :class "head" :orientation "h" :space-evenly false
+      (label :class "tag" :xalign 0 :text "AUDIO ANALYSIS")
+      (box :class "head-line" :hexpand true)
+      (label :class "live" :xalign 1 :text "MAGI-01 // SIG"))
+    (label :class "spectrum" :xalign 0 :text spectrum)
+  ))

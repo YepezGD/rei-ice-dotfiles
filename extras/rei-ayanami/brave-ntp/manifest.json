@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Rei // ICE — New Tab",
+  "short_name": "REI NTP",
+  "version": "1.0.0",
+  "description": "Nueva pestaña REI ICE: navy profundo, cian helado, rojo Rei, reloj, buscador y scanlines. A juego con Hyprland, Steam y Discord.",
+  "icons": {
+    "128": "assets/icon128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  }
+}

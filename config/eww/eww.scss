@@ -1,0 +1,169 @@
+/* -----------------------------------------------
+   MAGI SYSTEM // tema REI ICE (oscuro moderno)
+   Blanco y celeste de Rei sobre azul marino.
+   ----------------------------------------------- */
+
+* {
+  font-family: "JetBrains Mono", "Noto Sans Mono", monospace;
+  color: #e8f2fa;
+}
+
+.panel {
+  background-color: rgba(11, 17, 24, 0.84);
+  border: 1px solid rgba(90, 174, 224, 0.45);
+  border-left: 3px solid #5aaee0;
+  box-shadow: inset 0 0 0 1px rgba(90, 174, 224, 0.06);
+  border-radius: 0;
+  padding: 9px 12px 10px 12px;
+  background-image: repeating-linear-gradient(to bottom,
+      rgba(232, 242, 250, 0.022) 0px, rgba(232, 242, 250, 0.022) 1px,
+      rgba(0, 0, 0, 0) 1px, rgba(0, 0, 0, 0) 3px);
+}
+
+/* -- cabeceras -- */
+.head {
+  margin-bottom: 3px;
+}
+
+.tag {
+  min-width: 150px;
+  font-family: "Rajdhani", "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #5aaee0;
+}
+
+.live {
+  min-width: 130px;
+  font-family: "Rajdhani", "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #e23a4e;
+}
+
+.head-line {
+  border-bottom: 1px solid rgba(90, 174, 224, 0.5);
+  min-height: 0;
+  margin: 0 8px 3px 8px;
+}
+
+.sub {
+  font-family: "Rajdhani", "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  color: rgba(232, 242, 250, 0.5);
+  margin-bottom: 6px;
+}
+
+/* -- medidores MAGI -- */
+.meter {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  margin: 1px 0;
+}
+
+.meter.melchior { color: #5aaee0; }
+.meter.balthasar { color: #e8f2fa; }
+.meter.caspar   { color: #e23a4e; }
+
+.foot {
+  margin-top: 7px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(90, 174, 224, 0.32);
+}
+
+.foot-k {
+  min-width: 60px;
+  font-family: "Rajdhani", "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: rgba(90, 174, 224, 0.8);
+}
+
+.foot-v {
+  min-width: 160px;
+  font-family: "Rajdhani", "JetBrains Mono", monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: rgba(127, 196, 232, 0.9);
+}
+
+/* -- reloj -- */
+.time {
+  font-family: "Rajdhani", "JetBrains Mono", monospace;
+  font-size: 48px;
+  font-weight: 600;
+  letter-spacing: 6px;
+  color: #ffffff;
+  margin: 1px 0 0 0;
+}
+
+.date {
+  font-family: "Rajdhani", "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  color: #5aaee0;
+  margin-bottom: 4px;
+}
+
+/* -- telemetria -- */
+.row {
+  margin: 1px 0;
+}
+
+.k {
+  min-width: 70px;
+  font-family: "Rajdhani", "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: rgba(232, 242, 250, 0.5);
+}
+
+.v {
+  min-width: 120px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #e8f2fa;
+}
+
+.v.warn { color: #ffd97a; }
+.v.net  { color: #7fc4e8; }
+
+.leader {
+  border-bottom: 1px dotted rgba(90, 174, 224, 0.25);
+  min-height: 0;
+  margin: 0 6px 4px 6px;
+}
+
+/* -- media -- */
+.media-panel {
+  padding: 8px 12px;
+}
+
+.media-icon {
+  font-size: 14px;
+  margin-right: 9px;
+  color: #e23a4e;
+}
+
+.media-text {
+  min-width: 250px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #e8f2fa;
+}
+
+/* -- espectro -- */
+.spectrum {
+  font-size: 21px;
+  letter-spacing: 0;
+  color: #7fc4e8;
+  margin-top: 4px;
+}

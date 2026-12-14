@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Capturas de pantalla para Hyprland via noctalia.
+# Uso: magi-screenshot [region|full|window|annotate]
+set -euo pipefail
+
+dir="$HOME/Imágenes/Capturas"
+mkdir -p "$dir"
+
+case "${1:-region}" in
+  region)
+    exec noctalia msg screenshot-region \
+      --save-to-file --copy-to-clipboard --freeze-screen \
+      --directory "$dir"
+    ;;
+  full)
+    exec noctalia msg screenshot-fullscreen \
+      --save-to-file --copy-to-clipboard \
+      --directory "$dir"
+    ;;
+  window)
+    exec noctalia msg screenshot-window \
+      --save-to-file --copy-to-clipboard \
+      --directory "$dir"
+    ;;
+  annotate)
+    exec noctalia msg screenshot-region \
+      --save-to-file --copy-to-clipboard --freeze-screen --annotate \
+      --directory "$dir"
+    ;;
+  *)
+    echo "uso: magi-screenshot [region|full|window|annotate]" >&2
+    exit 2
+    ;;
+esac

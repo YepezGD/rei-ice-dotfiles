@@ -1,0 +1,310 @@
+/* ========================================================================= *
+ *  ReiAyanami // REI ICE  —  Tema variante para OBS Studio 33+
+ * ------------------------------------------------------------------------- *
+ *  Base     : com.obsproject.Yami
+ *  Paleta   : navy #0b1118 / hielo #5aaee0 / rojo Rei #e23a4e / blanco #e8f2fa
+ *  Assets   : themes/ReiAyanami/bg-rei.png
+ *  Rollback : borrar este archivo y poner Theme=com.obsproject.Yami
+ * ========================================================================= */
+
+@OBSThemeMeta {
+    name: 'REI ICE';
+    id: 'com.rei.ayanami.obs';
+    extends: 'com.obsproject.Yami';
+    author: 'REI // ICE';
+    dark: 'true';
+}
+
+@OBSThemeVars {
+    /* ---- Paleta de acentos ---- */
+    --blue1: #a9dcf7;
+    --blue2: #5aaee0;
+    --blue3: #2f82b4;
+    --blue4: #1f5f87;
+    --blue5: #163f5b;
+    --blue6: #0f2a3d;
+
+    --teal1: #c9ecff;
+    --teal2: #8fd2f2;
+    --teal3: #4e9cc4;
+    --teal4: #337494;
+    --teal5: #204d63;
+    --teal6: #12303d;
+
+    --red1: #ff7f8f;
+    --red2: #e23a4e;
+    --red3: #b51d31;
+    --red4: #8e1626;
+    --red5: #65101b;
+    --red6: #400a12;
+
+    --pink1: #f07a95;
+    --pink2: #d94a6b;
+    --pink3: #b52a4a;
+    --pink4: #8e1f39;
+    --pink5: #651427;
+    --pink6: #400c18;
+
+    --purple1: #9fb8e8;
+    --purple2: #7c96cd;
+    --purple3: #5a74ab;
+    --purple4: #455a87;
+    --purple5: #30405f;
+    --purple6: #1d283c;
+
+    --grey1: #54697c;
+    --grey2: #41566a;
+    --grey3: #324657;
+    --grey4: #253646;
+    --grey5: #1b2a38;
+    --grey6: #131e29;
+    --grey7: #0b1118;
+    --grey8: #070a12;
+
+    --white1: #e8f2fa;
+    --white2: #d5e6f3;
+    --white3: #bed4e4;
+    --white4: #97b0c4;
+    --white5: #71899d;
+
+    /* ---- Superficies ---- */
+    --bg_window: #0b1118;
+    --bg_base: #111b26;
+    --bg_preview: #070a12;
+
+    /* ---- Acento principal ---- */
+    --primary: #2f82b4;
+    --primary_light: #5aaee0;
+    --primary_lighter: #8fd2f2;
+    --primary_dark: #1f5f87;
+    --primary_darker: #163f5b;
+
+    --text: #e8f2fa;
+    --text_light: #e8f2fa;
+    --text_muted: #8fa9bd;
+    --text_disabled: #5d7385;
+    --text_inactive: #c7dbea;
+
+    --highlight_color: #5aaee0;
+    --highlight_width: 1px;
+    --separator_hover: #5aaee0;
+
+    /* ---- Esquinas rectas / líneas de 1px ---- */
+    --border_color: #263a4b;
+    --border_radius: 0px;
+    --border_radius_small: 0px;
+    --border_radius_large: 0px;
+
+    /* ---- Scrollbars ---- */
+    --scrollbar_size: 10px;
+    --scrollbar_handle: #2c4356;
+    --scrollbar_bg: #0b1118;
+    --scrollbar_hover: #3f6178;
+    --scrollbar_down: #5aaee0;
+    --scrollbar_border: #1b2a38;
+
+    /* ---- Inputs ---- */
+    --input_bg: #16222f;
+    --input_bg_hover: #1b2b3b;
+    --input_bg_focus: #0e1822;
+    --input_border: #2c4356;
+    --input_border_hover: #3f6178;
+    --input_border_focus: #5aaee0;
+
+    --button_bg: #16222f;
+    --button_bg_hover: #22384a;
+    --button_bg_down: #0b1118;
+    --button_bg_disabled: #101a24;
+    --button_border: #223140;
+    --button_border_hover: #3f6178;
+    --button_border_focus: #5aaee0;
+
+    /* ---- Pestañas ---- */
+    --tab_bg: #0f1923;
+    --tab_bg_hover: #1a2b3a;
+    --tab_bg_down: #2f82b4;
+    --tab_bg_disabled: #0f1923;
+    --tab_border: #223140;
+    --tab_border_hover: #3f6178;
+    --tab_border_focus: #8fd2f2;
+    --tab_border_selected: #5aaee0;
+
+    /* ---- Listas ---- */
+    --list_item_bg_selected: #1f5f87;
+    --list_item_bg_hover: #16293a;
+}
+
+/* ========================================================================= *
+ *  Tipografía
+ * ========================================================================= */
+
+QWidget {
+    font-family: 'Rajdhani', 'Open Sans', 'Noto Sans', sans-serif;
+    font-weight: 500;
+}
+
+QSpinBox, QDoubleSpinBox, QAbstractSpinBox,
+#previewScalePercent, #previewScalingMode {
+    font-family: 'JetBrains Mono', 'Rajdhani', monospace;
+}
+
+OBSBasicStatusBar QLabel {
+    font-family: 'JetBrains Mono', 'Rajdhani', monospace;
+    font-size: var(--font_xsmall);
+    color: var(--text_muted);
+}
+
+/* ========================================================================= *
+ *  Ventana principal: fondo Rei (duotono hielo) con paneles translúcidos
+ * ========================================================================= */
+
+QMainWindow {
+    border-image: url(theme:ReiAyanami/bg-rei.png) 0 0 0 0 stretch stretch;
+}
+
+QMenuBar {
+    background-color: rgba(8, 13, 19, 0.74);
+    border-bottom: 1px solid rgba(90, 174, 224, 0.22);
+}
+
+QMenuBar::item:selected {
+    background: rgba(31, 95, 135, 0.92);
+}
+
+QStatusBar, OBSBasicStatusBar {
+    background: rgba(8, 13, 19, 0.82);
+    border-top: 1px solid rgba(90, 174, 224, 0.22);
+}
+
+OBSDock > QWidget {
+    background: rgba(10, 16, 23, 0.84);
+    border: 1px solid #223140;
+    border-top: none;
+}
+
+QDockWidget {
+    font-weight: 600;
+}
+
+QDockWidget::title {
+    background: rgba(13, 21, 30, 0.94);
+    border: 1px solid #223140;
+    border-left: 2px solid rgba(90, 174, 224, 0.75);
+    border-bottom: 1px solid rgba(90, 174, 224, 0.38);
+    color: #e8f2fa;
+    padding: 4px 10px;
+}
+
+OBSDock QListWidget,
+OBSDock QListView,
+OBSDock QTreeView,
+OBSDock QTableView,
+OBSDock QScrollArea,
+OBSDock QScrollArea > QWidget > QWidget {
+    background: transparent;
+}
+
+OBSDock QToolBar {
+    background: rgba(10, 16, 23, 0.20);
+}
+
+#controlsFrame {
+    background: transparent;
+    border-top: 1px solid rgba(90, 174, 224, 0.18);
+}
+
+QMainWindow::separator {
+    background: transparent;
+}
+
+QMainWindow::separator:hover {
+    background: rgba(90, 174, 224, 0.55);
+}
+
+/* ========================================================================= *
+ *  Pestañas rectas con subrayado hielo
+ * ========================================================================= */
+
+QTabBar::tab {
+    border-radius: 0px;
+    background: var(--tab_bg);
+    color: var(--text_muted);
+    border: 1px solid var(--tab_border);
+    border-bottom: 1px solid rgba(90, 174, 224, 0.16);
+    padding: 5px 12px;
+    margin: 0px 2px 0px 0px;
+    min-width: 56px;
+}
+
+QTabBar::tab:hover {
+    background: var(--tab_bg_hover);
+    color: var(--text);
+    border-color: var(--tab_border_hover);
+}
+
+QTabBar::tab:selected {
+    background: var(--tab_bg_hover);
+    color: var(--text);
+    border: 1px solid var(--tab_border_selected);
+    border-bottom: 2px solid var(--tab_border_selected);
+}
+
+QTabWidget::pane {
+    border: 1px solid var(--tab_border);
+    border-top: 1px solid var(--tab_border_selected);
+}
+
+/* ========================================================================= *
+ *  Menús, tooltips y detalles
+ * ========================================================================= */
+
+QMenu {
+    background-color: rgba(9, 15, 21, 0.98);
+    border: 1px solid #263a4b;
+}
+
+QMenu::item:selected {
+    background: #1f5f87;
+    border: 1px solid #5aaee0;
+}
+
+QToolTip {
+    background-color: #0b1118;
+    color: #e8f2fa;
+    border: 1px solid #2c4356;
+    border-radius: 0px;
+}
+
+/* ========================================================================= *
+ *  Botones de control: stream en hielo, grabación en rojo Rei
+ * ========================================================================= */
+
+#recordButton:!hover:!pressed.state-active,
+#pauseRecordButton:!hover:!pressed.state-active {
+    background: var(--red2);
+    color: #ffffff;
+}
+
+#recordButton:hover:!pressed.state-active,
+#pauseRecordButton:hover:!pressed.state-active {
+    background: var(--red1);
+    color: #0b1118;
+}
+
+/* ========================================================================= *
+ *  Preview / barras de escala
+ * ========================================================================= */
+
+#previewZoomInButton, #previewZoomOutButton {
+    border: 1px solid transparent;
+    border-radius: 0px;
+}
+
+#previewZoomInButton:hover, #previewZoomOutButton:hover {
+    border-color: var(--primary);
+    background: rgba(31, 95, 135, 0.35);
+}
+
+#previewScalingMode {
+    border-radius: 0px;
+}

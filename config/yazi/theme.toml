@@ -1,0 +1,41 @@
+[mgr]
+border_symbol = "│"
+border_style  = { fg = "#ffffff" }
+
+cwd          = { fg = "#ffffff", bold = true }
+find_keyword = { fg = "#000000", bg = "#ffffff", bold = true }
+find_other   = { fg = "#ffffff", underline = true }
+marked       = { fg = "#000000", bg = "#ffffff", bold = true }
+
+[status]
+separator_open  = ""
+separator_close = ""
+separator_style = { fg = "#000000", bg = "#ffffff" }
+
+mode_normal = { fg = "#000000", bg = "#ffffff", bold = true }
+mode_select = { fg = "#000000", bg = "#888888", bold = true }
+mode_unset  = { fg = "#ffffff", bg = "#333333", bold = true }
+
+permissions_t = { fg = "#ffffff" }
+permissions_r = { fg = "#ffffff" }
+permissions_w = { fg = "#888888" }
+permissions_x = { fg = "#555555" }
+
+[filetree]
+# Colores generales para la lista de archivos y carpetas
+folder  = { fg = "#ffffff", bold = true }
+file    = { fg = "#ffffff" }
+symlink = { fg = "#aaaaaa", italic = true }
+
+[input]
+border = { fg = "#ffffff" }
+title  = { fg = "#ffffff" }
+value  = { fg = "#ffffff" }
+
+[select]
+border = { fg = "#ffffff" }
+active = { fg = "#000000", bg = "#ffffff", bold = true }
+
+[completion]
+border = { fg = "#ffffff" }
+active = { fg = "#000000", bg = "#ffffff" }

@@ -1,0 +1,84 @@
+# ── REI ICE // paquetes oficiales (pacman) ──────────────────────────────
+# El instalador ignora comentarios y lineas vacias.
+
+# Sesion Hyprland
+hyprland
+uwsm
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+qt5-wayland
+qt6-wayland
+polkit
+hyprpicker
+wtype
+wl-clipboard
+
+# Shell / barra / greeter
+noctalia
+noctalia-greeter
+shelly
+shelly-flatpak-backend
+
+# Terminales y aplicaciones
+kitty
+alacritty
+foot
+dolphin
+thunar
+thunar-volman
+firefox
+micro
+yazi
+btop
+cava
+fastfetch
+conky
+satty
+gnome-text-editor
+gnome-calculator
+
+# Audio y sistema
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+playerctl
+networkmanager
+bluez
+bluez-utils
+power-profiles-daemon
+brightnessctl
+libnotify
+xdg-user-dirs
+
+# Juegos
+mangohud
+gamemode
+
+# Fuentes, iconos y temas
+ttf-jetbrains-mono
+ttf-meslo-nerd
+adwaita-fonts
+adwaita-icon-theme-legacy
+adw-gtk-theme
+bibata-cursor-theme
+noto-fonts
+noto-fonts-emoji
+noto-fonts-cjk
+
+# Shell de usuario (CachyOS)
+fish
+fish-pure-prompt
+cachyos-fish-config
+
+# Python para regenerar fondos
+python
+python-pillow
+
+# Utilidades
+git
+curl
+rsync
+ffmpegthumbnailer
+duf
+zoxide

@@ -1,0 +1,23 @@
+[general]
+# Velocidad de actualización y sensibilidad
+framerate = 60
+sensitivity = 100
+
+[input]
+# Usa el servidor de audio activo (PipeWire/PulseAudio)
+method = pulse
+source = auto
+
+[output]
+# Método de renderizado limpio para terminales modernas (Kitty, Alacritty, Foot, Ghostty)
+method = ncurses
+
+[color]
+# Estilo monocromático blanco sobre fondo transparente
+background = 'default'
+foreground = 'white'
+
+[smoothing]
+# Suavizado de barras para que el movimiento sea fluido
+monstercat = 1
+waves = 0

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# REI ICE launcher for Whatsie (WhatsApp Web client).
+# Starts Whatsie with the DevTools endpoint enabled and keeps the REI
+# stylesheet injected through rei-injector.py.
+set -u
+
+REI_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/rei-ayanami/whatsie"
+PORT=9222
+APP_ID=com.ktechpit.whatsie
+
+port_up() {
+  curl -s --max-time 1 "http://127.0.0.1:${PORT}/json/version" >/dev/null 2>&1
+}
+
+injector_running() {
+  pgrep -f "[r]ei-injector\.py" >/dev/null 2>&1
+}
+
+# Keep exactly one injector alive: it waits for the page, installs the
+# stylesheet on every new document and hot-reloads rei-whatsapp.css.
+if ! injector_running; then
+  setsid nohup python3 "${REI_DIR}/rei-injector.py" \
+    >>"${REI_DIR}/injector.log" 2>&1 </dev/null &
+fi
+
+# The env var only matters when this call actually starts the app; when an
+# instance is already running the command is forwarded to it (and the
+# injector above reattaches to the existing page).
+exec flatpak run \
+  --branch=stable --arch=x86_64 --command=whatsie --file-forwarding \
+  --env=QTWEBENGINE_REMOTE_DEBUGGING="${PORT}" \
+  "${APP_ID}" "$@"

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Arranque de la suite MAGI (telemetria, espectro y widgets eww).
+# Se invoca desde ~/.config/hypr/config/autostart.lua al iniciar sesion.
+#
+# IMPORTANTE: el entorno del autostart de Hyprland puede no traer
+# WAYLAND_DISPLAY. Si eww arranca sin el, GTK usa el backend X11 y los
+# paneles se abren como ventanas normales en lugar de capas de fondo.
+# Aqui forzamos Wayland antes de tocar eww.
+set -u
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+# --- Localizar el socket de Wayland si no viene en el entorno ---
+if [ -z "${WAYLAND_DISPLAY:-}" ] || [ ! -S "$XDG_RUNTIME_DIR/${WAYLAND_DISPLAY:-}" ]; then
+    for sock in "$XDG_RUNTIME_DIR"/wayland-[0-9]*; do
+        [ -S "$sock" ] || continue
+        WAYLAND_DISPLAY="$(basename "$sock")"
+        break
+    done
+fi
+export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}"
+export GDK_BACKEND=wayland
+export XDG_SESSION_TYPE=wayland
+
+# --- Esperar al compositor (maximo ~10 s) ---
+for _ in $(seq 1 40); do
+    [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ] && break
+    sleep 0.25
+done
+
+MAGI_DIR="$XDG_RUNTIME_DIR/magi"
+mkdir -p "$MAGI_DIR"
+
+# --- Daemon eww limpio y en Wayland ---
+# Cualquier instancia previa (p. ej. abierta como ventanas X11) se descarta.
+pkill -x eww 2>/dev/null
+sleep 0.4
+rm -f "$XDG_RUNTIME_DIR"/eww-server_* 2>/dev/null
+setsid -f eww daemon >/dev/null 2>&1
+
+for _ in $(seq 1 40); do
+    eww ping >/dev/null 2>&1 && break
+    sleep 0.25
+done
+
+# --- Demonios de datos (flock evita duplicados) ---
+setsid -f "$HOME/.local/bin/magi-telemetry"
+setsid -f "$HOME/.local/bin/magi-spectrum"
+
+# --- Abrir los paneles ---
+eww open-many magi clock telemetry media spectrum >/dev/null 2>&1
+
+# --- Ocultar los widgets de escritorio de noctalia (los reemplaza MAGI) ---
+for _ in 1 2 3 4 5 6; do
+    if noctalia msg desktop-widgets-hide >/dev/null 2>&1; then break; fi
+    sleep 1
+done

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# MAGI spectrum: ejecuta cava en modo raw y publica una línea de bloques
+# en $XDG_RUNTIME_DIR/magi/spectrum para que eww la dibuje.
+set -u
+RUNTIME="${XDG_RUNTIME_DIR:-/tmp}/magi"
+mkdir -p "$RUNTIME"
+exec 9>"$RUNTIME/spectrum.lock"
+flock -n 9 || exit 0
+export LC_ALL=C.UTF-8
+
+cava -p "$HOME/.config/magi/cava.conf" 2>/dev/null | awk -v out="$RUNTIME/spectrum" '
+BEGIN { chars = " ▁▂▃▄▅▆▇█" }
+{
+    n = split($0, a, ";")
+    s = ""
+    for (i = 1; i <= n; i++) {
+        v = a[i] + 0
+        if (v < 0) v = 0
+        if (v > 7) v = 7
+        s = s substr(chars, v + 1, 1)
+    }
+    if (length(s) > 0) {
+        printf "%s", s > out
+        close(out)
+    }
+}' &
+
+PIPE=$!
+trap 'kill "$PIPE" 2>/dev/null' EXIT INT TERM
+wait "$PIPE"

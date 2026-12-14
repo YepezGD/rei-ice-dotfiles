@@ -1,0 +1,3 @@
+# ── REI ICE // paquetes AUR (paru) ──────────────────────────────────────
+# eww se compila con cargo: la primera instalacion puede tardar varios minutos.
+eww

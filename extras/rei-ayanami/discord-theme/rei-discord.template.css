@@ -1,0 +1,901 @@
+/**
+ * @name Rei Ayanami // REI ICE
+ * @author luis
+ * @description Tema extremo REI ICE para Discord: navy profundo, cian helado, rojo Rei, esquinas rectas, hairlines, vidrio esmerilado, scanlines y tipografías Rajdhani / JetBrains Mono. A juego con Hyprland, Steam y Brave.
+ * @version 1.0.0
+ */
+
+/* ============================================================
+   PALETA / TOKENS
+   ============================================================ */
+:root,
+html,
+body,
+#app-mount,
+.theme-dark,
+.theme-darker,
+[class*="theme-dark"],
+[class*="theme-darker"] {
+    --rei-navy-0: #05080f;
+    --rei-navy-1: #070a12;
+    --rei-navy-2: #0b1118;
+    --rei-navy-3: #101a24;
+    --rei-navy-4: #131d27;
+    --rei-ice: #5aaee0;
+    --rei-ice-soft: #7fc4e8;
+    --rei-ice-dim: #3b5265;
+    --rei-red: #e23a4e;
+    --rei-white: #e8f2fa;
+    --rei-text-dim: #a9c4d6;
+
+    /* --- fondos --- */
+    --background-primary: var(--rei-navy-2) !important;
+    --background-secondary: var(--rei-navy-1) !important;
+    --background-secondary-alt: var(--rei-navy-0) !important;
+    --background-tertiary: var(--rei-navy-0) !important;
+    --background-floating: #0c151f !important;
+    --background-nested-floating: #0c151f !important;
+    --background-mobile-primary: var(--rei-navy-2) !important;
+    --background-mobile-secondary: var(--rei-navy-1) !important;
+
+    --background-base-lowest: #05080f !important;
+    --background-base-lower: #080d15 !important;
+    --background-base-low: #0a1018 !important;
+    --background-base: #0c131c !important;
+    --background-surface-high: #101924 !important;
+    --background-surface-higher: #131d27 !important;
+    --background-surface-highest: #17222e !important;
+    --bg-surface-raised: #131d27 !important;
+    --background-accent: #131d27 !important;
+
+    --background-mod-subtle: rgba(90, 174, 224, 0.06) !important;
+    --background-mod-normal: rgba(90, 174, 224, 0.12) !important;
+    --background-mod-strong: rgba(90, 174, 224, 0.18) !important;
+    --background-mod-muted: rgba(169, 196, 214, 0.08) !important;
+    --background-code: rgba(90, 174, 224, 0.08) !important;
+    --background-mentioned: rgba(226, 58, 78, 0.10) !important;
+    --background-mentioned-hover: rgba(226, 58, 78, 0.16) !important;
+    --background-message-hover: rgba(90, 174, 224, 0.05) !important;
+    --background-message-highlight: rgba(90, 174, 224, 0.08) !important;
+    --background-scrim: rgba(3, 5, 10, 0.78) !important;
+    --background-scrim-lightbox: rgba(3, 5, 10, 0.94) !important;
+
+    /* --- texto --- */
+    --text-default: #e8f2fa !important;
+    --text-normal: #e8f2fa !important;
+    --text-strong: #ffffff !important;
+    --text-subtle: #a9c4d6 !important;
+    --text-muted: #7d97ab !important;
+    --text-link: #7fc4e8 !important;
+    --text-brand: #7fc4e8 !important;
+    --text-invert: #06131d !important;
+    --header-primary: #e8f2fa !important;
+    --header-secondary: #a9c4d6 !important;
+    --header-muted: #7d97ab !important;
+    --channel-text-area-placeholder: #6f8a9e !important;
+    --textbox-markdown-syntax: #4c6273 !important;
+
+    /* --- interactivos --- */
+    --interactive-text-default: #a9c4d6 !important;
+    --interactive-text-hover: #e8f2fa !important;
+    --interactive-text-active: #ffffff !important;
+    --interactive-icon-default: #a9c4d6 !important;
+    --interactive-icon-hover: #e8f2fa !important;
+    --interactive-icon-active: #ffffff !important;
+    --interactive-muted: #4c6273 !important;
+    --interactive-background-default: rgba(90, 174, 224, 0.04) !important;
+    --interactive-background-hover: rgba(90, 174, 224, 0.10) !important;
+    --interactive-background-active: rgba(90, 174, 224, 0.18) !important;
+    --interactive-background-selected: rgba(90, 174, 224, 0.16) !important;
+    --interactive-accent-background-default: rgba(90, 174, 224, 0.14) !important;
+    --interactive-accent-background-hover: rgba(90, 174, 224, 0.24) !important;
+    --interactive-accent-background-active: rgba(90, 174, 224, 0.32) !important;
+    --interactive-accent-background-selected: rgba(90, 174, 224, 0.30) !important;
+
+    /* --- bordes --- */
+    --border-subtle: rgba(90, 174, 224, 0.14) !important;
+    --border-normal: rgba(90, 174, 224, 0.22) !important;
+    --border-strong: rgba(90, 174, 224, 0.34) !important;
+    --border-muted: rgba(232, 242, 250, 0.06) !important;
+    --border-focus: #5aaee0 !important;
+    --focus-primary: #5aaee0 !important;
+
+    /* --- marca --- */
+    --brand-500: #5aaee0 !important;
+    --brand-500-hsl: 203 69% 62% !important;
+    --brand-360: #8fcbea !important;
+    --brand-360-hsl: 203 69% 74% !important;
+    --brand-400: #7fc4e8 !important;
+    --brand-430: #6fbbe3 !important;
+    --brand-460: #62b1d7 !important;
+    --brand-530: #4f9dcb !important;
+    --brand-560: #4a93bf !important;
+    --brand-600: #3f83ab !important;
+    --brand-630: #356f92 !important;
+    --brand-660: #2b5c7a !important;
+    --brand-700: #244d67 !important;
+    --brand-730: #1c3d53 !important;
+    --brand-760: #163246 !important;
+    --brand-800: #112836 !important;
+    --brand-830: #0c1e29 !important;
+    --brand-860: #08161e !important;
+    --brand-900: #050e14 !important;
+    --brand-100: #e8f2fa !important;
+    --brand-130: #d6ebf8 !important;
+    --brand-160: #c4e3f6 !important;
+    --brand-200: #b3dbf4 !important;
+    --brand-230: #a2d2f1 !important;
+    --brand-260: #92c9ee !important;
+    --brand-300: #86c3eb !important;
+    --brand-330: #7cbde8 !important;
+    --brand-345: #74b9e6 !important;
+    --brand-05a: rgba(90, 174, 224, 0.05) !important;
+    --brand-10a: rgba(90, 174, 224, 0.10) !important;
+    --brand-15a: rgba(90, 174, 224, 0.15) !important;
+    --brand-20a: rgba(90, 174, 224, 0.20) !important;
+    --brand-25a: rgba(90, 174, 224, 0.25) !important;
+    --brand-30a: rgba(90, 174, 224, 0.30) !important;
+    --brand-35a: rgba(90, 174, 224, 0.35) !important;
+    --brand-40a: rgba(90, 174, 224, 0.40) !important;
+    --brand-45a: rgba(90, 174, 224, 0.45) !important;
+    --brand-50a: rgba(90, 174, 224, 0.50) !important;
+    --brand-55a: rgba(90, 174, 224, 0.55) !important;
+    --brand-60a: rgba(90, 174, 224, 0.60) !important;
+    --brand-65a: rgba(90, 174, 224, 0.65) !important;
+    --brand-70a: rgba(90, 174, 224, 0.70) !important;
+    --brand-75a: rgba(90, 174, 224, 0.75) !important;
+    --brand-80a: rgba(90, 174, 224, 0.80) !important;
+    --brand-85a: rgba(90, 174, 224, 0.85) !important;
+    --brand-90a: rgba(90, 174, 224, 0.90) !important;
+    --brand-95a: rgba(90, 174, 224, 0.95) !important;
+
+    /* --- estados --- */
+    --status-online: #6fcf97 !important;
+    --text-status-online: #6fcf97 !important;
+    --status-idle: #f2c94c !important;
+    --text-status-idle: #f2c94c !important;
+    --status-dnd: #ff5a6c !important;
+    --text-status-dnd: #ff5a6c !important;
+    --status-offline: #3b5265 !important;
+    --text-status-offline: #3b5265 !important;
+    --status-streaming: #bb9af7 !important;
+    --text-status-streaming: #bb9af7 !important;
+
+    /* --- scrollbars --- */
+    --scrollbar-thin-thumb: rgba(90, 174, 224, 0.34) !important;
+    --scrollbar-thin-track: transparent !important;
+    --scrollbar-auto-thumb: rgba(90, 174, 224, 0.30) !important;
+    --scrollbar-auto-track: transparent !important;
+
+    /* --- tipografía --- */
+    --font-primary: "Rajdhani", "Be Vietnam Pro", "Noto Sans", sans-serif !important;
+    --font-display: "Rajdhani", "Be Vietnam Pro", sans-serif !important;
+    --font-headline: "Rajdhani", "Be Vietnam Pro", sans-serif !important;
+    --font-code: "JetBrains Mono", "Fira Code", monospace !important;
+    --font-monospace: "JetBrains Mono", "Fira Code", monospace !important;
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+#app-mount {
+    background: var(--rei-navy-1) !important;
+}
+
+/* dejar pasar el fondo hasta las capas de contenido */
+[class^="app_"] {
+    background: transparent !important;
+}
+
+[class^="page_"] main[class^="container_"],
+[class^="chat_"] main[class^="container_"] {
+    background: transparent !important;
+}
+
+[class^="tabBody_"] {
+    background: transparent !important;
+}
+
+[class^="privateChannels_"] [class^="scroller_"],
+[class^="chat_"] [class^="scroller_"],
+[class^="sidebar_"] [class^="scroller_"] {
+    background: transparent !important;
+}
+
+* {
+    border-radius: 0 !important;
+}
+
+/* las avatares siguen siendo círculos */
+img[class*="avatar_"],
+[class*="avatar_"] img,
+[class*="avatarWrapper_"] img,
+img[class*="avatarWrapper"],
+[class*="avatar_"] svg,
+[class*="avatar_"] foreignObject,
+[class*="avatar_"] .imageWrapper {
+    border-radius: 50% !important;
+}
+
+::selection {
+    background: var(--rei-ice) !important;
+    color: var(--rei-navy-0) !important;
+}
+
+*:focus-visible {
+    outline: 1px solid var(--rei-ice) !important;
+    outline-offset: 2px;
+}
+
+/* ============================================================
+   FONDO REI + SCANLINES
+   ============================================================ */
+[class^="bg_"] {
+    background-color: var(--rei-navy-0) !important;
+    background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(7, 10, 18, 0.05) 0%, rgba(7, 10, 18, 0.30) 55%, rgba(4, 7, 13, 0.80) 100%),
+        linear-gradient(180deg, rgba(7, 10, 18, 0.45) 0%, rgba(7, 10, 18, 0.12) 30%, rgba(7, 10, 18, 0.52) 100%),
+        url("data:image/webp;base64,__REI_BG__") !important;
+    background-size: cover !important;
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+}
+
+[class^="layers_"],
+[class^="layer_"],
+[class^="baseLayer_"] {
+    background-color: transparent !important;
+}
+
+#app-mount::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.22) 0px,
+        rgba(0, 0, 0, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    opacity: 0.34;
+    mix-blend-mode: multiply;
+}
+
+/* ============================================================
+   BARRA DE TÍTULO
+   ============================================================ */
+[class^="bar_"][class*="desktop_"] {
+    background: rgba(5, 8, 15, 0.86) !important;
+    border-bottom: 1px solid rgba(90, 174, 224, 0.16) !important;
+    backdrop-filter: blur(10px) saturate(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+}
+
+[class^="bar_"][class*="desktop_"] > [class^="title_"] {
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.22em !important;
+    text-transform: uppercase !important;
+    color: var(--rei-ice-soft) !important;
+}
+
+[class^="bar_"][class*="desktop_"] > [class^="title_"]::before {
+    content: "REI // ";
+    color: var(--rei-red);
+}
+
+[class^="bar_"][class*="desktop_"] > [class^="title_"] > [class^="title_"] {
+    font-family: "Rajdhani", sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    color: var(--rei-white) !important;
+}
+
+[class*="winButton"] {
+    color: var(--rei-text-dim) !important;
+}
+
+[class*="winButton"]:hover {
+    background: rgba(90, 174, 224, 0.14) !important;
+    color: var(--rei-white) !important;
+}
+
+[class*="winButtonClose"]:hover {
+    background: var(--rei-red) !important;
+    color: #ffffff !important;
+}
+
+[class*="bannerRow_"],
+[class*="globalBanner_"] {
+    background: linear-gradient(90deg, rgba(226, 58, 78, 0.16), rgba(90, 174, 224, 0.10)) !important;
+    border-bottom: 1px solid rgba(90, 174, 224, 0.18) !important;
+    border-radius: 0 !important;
+    color: var(--rei-white) !important;
+}
+
+[class*="globalBanner_"] * {
+    border-radius: 0 !important;
+}
+
+/* ============================================================
+   BARRA DE SERVIDORES
+   ============================================================ */
+[class*="guilds_"] {
+    background: linear-gradient(180deg, rgba(5, 8, 15, 0.68) 0%, rgba(5, 8, 15, 0.48) 100%) !important;
+    border-right: 1px solid rgba(90, 174, 224, 0.16) !important;
+    backdrop-filter: blur(14px) saturate(1.15);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+
+[class*="guilds_"] [class*="pill_"] {
+    background-color: var(--rei-ice) !important;
+    width: 4px !important;
+}
+
+[class*="guilds_"] [class*="circleIcon_"],
+[class*="guilds_"] [class*="guildIcon_"],
+[class*="guilds_"] img {
+    border-radius: 0 !important;
+}
+
+/* quitar la máscara "squircle" de los iconos de servidor */
+[class*="guilds_"] foreignObject,
+[class*="guilds_"] [class^="blobContainer_"] > div,
+[class*="guilds_"] [class^="wrapper_"] > svg,
+[class*="guilds_"] [class^="wrapper_"] > div {
+    mask: none !important;
+    -webkit-mask: none !important;
+    clip-path: none !important;
+}
+
+[class*="guilds_"] [class*="numberBadge_"],
+[class*="guilds_"] [class*="mention_"] {
+    background: var(--rei-red) !important;
+    color: #ffffff !important;
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+}
+
+[class*="guilds_"] [class*="selected_"] [class*="item_"],
+[class*="guilds_"] [class*="selected_"] [class*="wrapper_"] {
+    box-shadow: inset 0 0 0 1px rgba(90, 174, 224, 0.35);
+}
+
+/* logo de Rei en el botón de inicio */
+[data-guilds-bar-home="true"] [class^="wrapper_"] svg {
+    display: none !important;
+}
+
+[data-guilds-bar-home="true"] [class^="wrapper_"] {
+    background-image: url("data:image/svg+xml;base64,__REI_LOGO__") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    box-shadow: inset 0 0 0 1px rgba(90, 174, 224, 0.40), 0 0 14px rgba(90, 174, 224, 0.18);
+}
+
+/* ============================================================
+   LISTA DE CANALES / DMs
+   ============================================================ */
+[class^="sidebar_"] {
+    background: transparent !important;
+}
+
+[class^="sidebarList_"] {
+    background: transparent !important;
+}
+
+[class^="privateChannels_"],
+[class^="sidebar_"] nav[class^="container_"] {
+    background: rgba(7, 11, 18, 0.40) !important;
+    border-right: 1px solid rgba(90, 174, 224, 0.12) !important;
+    backdrop-filter: blur(12px) saturate(1.05);
+    -webkit-backdrop-filter: blur(12px) saturate(1.05);
+}
+
+[class^="sidebar_"] nav[class^="container_"] [class^="scroller_"] {
+    background: transparent !important;
+}
+
+[class^="searchBar_"] {
+    background: var(--rei-navy-1) !important;
+    border-bottom: 1px solid rgba(90, 174, 224, 0.12) !important;
+    box-shadow: none !important;
+}
+
+[class^="searchBar_"] [class*="input"],
+[class^="searchBar_"] [class*="searchBar"] {
+    background: rgba(90, 174, 224, 0.06) !important;
+    border: 1px solid rgba(90, 174, 224, 0.16) !important;
+    color: var(--rei-white) !important;
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 11px !important;
+    letter-spacing: 0.04em;
+}
+
+[class*="modeSelected"] {
+    background: linear-gradient(90deg, rgba(90, 174, 224, 0.22), rgba(90, 174, 224, 0.04)) !important;
+    box-shadow: inset 2px 0 0 var(--rei-ice) !important;
+    color: var(--rei-white) !important;
+}
+
+[class*="modeSelected"] [class*="name"],
+[class*="modeSelected"] [class*="icon"] {
+    color: var(--rei-white) !important;
+}
+
+[class*="modeUnread"] {
+    color: var(--rei-white) !important;
+}
+
+[class*="modeMuted"] {
+    color: #5f7486 !important;
+}
+
+[class*="modeLocked"] {
+    color: var(--rei-red) !important;
+}
+
+[class*="headerText"],
+[class^="sidebar_"] [class*="category"] {
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.20em !important;
+    text-transform: uppercase !important;
+    color: #6f8a9e !important;
+}
+
+/* ============================================================
+   PANEL DE USUARIO
+   ============================================================ */
+[class^="panels_"] {
+    background: rgba(8, 13, 21, 0.55) !important;
+    border: 1px solid rgba(90, 174, 224, 0.18) !important;
+    backdrop-filter: blur(14px) saturate(1.1);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    box-shadow: 0 8px 24px rgba(3, 6, 12, 0.45);
+}
+
+[class^="panels_"]::after {
+    display: none !important;
+}
+
+/* ============================================================
+   ZONA DE CHAT
+   ============================================================ */
+[class^="chat_"] {
+    background: transparent !important;
+}
+
+[class^="page_"] {
+    background: rgba(8, 13, 21, 0.56) !important;
+}
+
+[class^="chatContent_"],
+[class^="messagesWrapper_"],
+[class^="scrollerInner_"] {
+    background: transparent !important;
+}
+
+[class^="header_"] {
+    background: rgba(9, 14, 23, 0.55) !important;
+    border-bottom: 1px solid rgba(90, 174, 224, 0.14) !important;
+    backdrop-filter: blur(10px) saturate(1.08);
+    -webkit-backdrop-filter: blur(10px) saturate(1.08);
+}
+
+[class^="members_"] {
+    background: rgba(7, 11, 18, 0.40) !important;
+    border-left: 1px solid rgba(90, 174, 224, 0.14) !important;
+    backdrop-filter: blur(12px) saturate(1.05);
+    -webkit-backdrop-filter: blur(12px) saturate(1.05);
+}
+
+/* mensajes */
+[class^="message_"]:hover {
+    background: rgba(90, 174, 224, 0.045) !important;
+}
+
+[class*="mentioned"] {
+    background: rgba(226, 58, 78, 0.10) !important;
+    box-shadow: inset 2px 0 0 var(--rei-red) !important;
+}
+
+[class*="mentioned"]:hover {
+    background: rgba(226, 58, 78, 0.16) !important;
+}
+
+[class^="username_"] {
+    font-family: "Rajdhani", sans-serif !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em;
+    color: var(--rei-ice-soft) !important;
+}
+
+[class*="botTag"] {
+    background: rgba(226, 58, 78, 0.18) !important;
+    color: #ff8c99 !important;
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 9px !important;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+}
+
+[class^="timestamp_"],
+[class*="timestampVisible"] {
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 10px !important;
+    color: #6f8a9e !important;
+}
+
+[class*="edited"] {
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 9px !important;
+    color: #526b7d !important;
+}
+
+[class^="markup_"],
+[class^="messageContent_"],
+[class^="username_"] {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+[class^="markup_"] {
+    color: #dbe9f4 !important;
+}
+
+[class^="markup_"] a,
+[class^="messageContent_"] a {
+    color: var(--rei-ice-soft) !important;
+    text-decoration-color: rgba(90, 174, 224, 0.45) !important;
+}
+
+[class^="markup_"] code,
+[class^="inlineCode"] {
+    background: rgba(90, 174, 224, 0.12) !important;
+    border: 1px solid rgba(90, 174, 224, 0.20) !important;
+    color: #a9d6ee !important;
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 0.84em !important;
+}
+
+[class^="markup_"] pre,
+[class^="codeBlock"],
+[class*="codeContainer"] {
+    background: rgba(5, 8, 15, 0.92) !important;
+    border: 1px solid rgba(90, 174, 224, 0.20) !important;
+    border-left: 2px solid var(--rei-ice) !important;
+    color: #cfe3f2 !important;
+    font-family: "JetBrains Mono", monospace !important;
+}
+
+[class^="markup_"] blockquote {
+    border-left: 2px solid var(--rei-ice) !important;
+    background: rgba(90, 174, 224, 0.05) !important;
+    color: #b9d2e3 !important;
+}
+
+[class^="markup_"] h1,
+[class^="markup_"] h2,
+[class^="markup_"] h3 {
+    font-family: "Rajdhani", sans-serif !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--rei-white) !important;
+}
+
+[class^="markup_"] [class*="spoilerContent"] {
+    background: #1b2a38 !important;
+    border: 1px solid rgba(90, 174, 224, 0.16) !important;
+}
+
+[class*="spoilerContent"][class*="hidden"] {
+    background: #16232f !important;
+}
+
+/* reacciones */
+[class^="reaction_"] {
+    background: rgba(90, 174, 224, 0.08) !important;
+    border: 1px solid rgba(90, 174, 224, 0.14) !important;
+}
+
+[class*="reactionMe"] {
+    background: rgba(90, 174, 224, 0.22) !important;
+    border-color: rgba(90, 174, 224, 0.55) !important;
+    color: #cfe8f7 !important;
+}
+
+/* embeds */
+[class^="embed_"] {
+    background: rgba(9, 14, 23, 0.72) !important;
+    border-left-color: var(--rei-ice) !important;
+    border-top-color: rgba(90, 174, 224, 0.12) !important;
+    border-right-color: rgba(90, 174, 224, 0.12) !important;
+    border-bottom-color: rgba(90, 174, 224, 0.12) !important;
+}
+
+[class^="embed_"] [class*="embedTitle"] {
+    font-family: "Rajdhani", sans-serif !important;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--rei-ice-soft) !important;
+}
+
+[class^="attachment_"],
+[class^="imageWrapper_"],
+[class^="embedWrapper_"] {
+    border-radius: 0 !important;
+}
+
+/* divisor de mensajes nuevos */
+[class*="newMessages"] [class*="divider"],
+[class*="newMessagesBar"] {
+    background: rgba(226, 58, 78, 0.14) !important;
+    color: #ff8c99 !important;
+    border-color: rgba(226, 58, 78, 0.4) !important;
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 10px !important;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+/* ============================================================
+   CAJA DE TEXTO
+   ============================================================ */
+[class^="channelTextArea_"] {
+    background: transparent !important;
+}
+
+[class^="channelTextArea_"] [class*="scrollableContainer"],
+[class^="channelTextArea_"] [class*="textArea"] {
+    background: rgba(8, 13, 21, 0.82) !important;
+    border: 1px solid rgba(90, 174, 224, 0.22) !important;
+    box-shadow: none !important;
+}
+
+[class^="channelTextArea_"]:focus-within [class*="scrollableContainer"],
+[class^="channelTextArea_"] [class*="scrollableContainer"]:focus-within {
+    border-color: var(--rei-ice) !important;
+    box-shadow: 0 0 0 1px rgba(90, 174, 224, 0.55), 0 0 22px rgba(90, 174, 224, 0.16) !important;
+}
+
+[class^="channelTextArea_"] [class*="placeholder"] {
+    color: #6f8a9e !important;
+    font-family: "JetBrains Mono", monospace !important;
+    letter-spacing: 0.02em;
+}
+
+[class^="channelTextArea_"] [class*="buttons"] {
+    border-left: 1px solid rgba(90, 174, 224, 0.12) !important;
+}
+
+/* ============================================================
+   BOTONES
+   ============================================================ */
+[class*="lookFilled"][class*="colorBrand"] {
+    background: var(--rei-ice) !important;
+    color: var(--rei-navy-0) !important;
+    font-family: "Rajdhani", sans-serif !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+[class*="lookFilled"][class*="colorBrand"]:hover {
+    background: var(--rei-ice-soft) !important;
+}
+
+[class*="lookFilled"][class*="colorRed"],
+[class*="lookFilled"][class*="colorDanger"] {
+    background: var(--rei-red) !important;
+    color: #ffffff !important;
+    font-family: "Rajdhani", sans-serif !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+[class*="lookFilled"][class*="colorGreen"] {
+    background: #2f7d5b !important;
+    color: #e8f2fa !important;
+}
+
+[class*="lookOutlined"] {
+    border-color: rgba(90, 174, 224, 0.40) !important;
+    color: #bfe0f5 !important;
+    font-family: "Rajdhani", sans-serif !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+[class*="lookOutlined"]:hover {
+    background: rgba(90, 174, 224, 0.12) !important;
+    border-color: var(--rei-ice) !important;
+}
+
+[class*="lookLink"] {
+    color: var(--rei-ice-soft) !important;
+}
+
+/* botones primarios / secundarios / peligro del sistema nuevo (mana) */
+button[class*="primary_"],
+[data-mana-component="button"][class*="primary_"] {
+    background: var(--rei-ice) !important;
+    color: var(--rei-navy-0) !important;
+    font-family: "Rajdhani", sans-serif !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+button[class*="primary_"]:hover,
+[data-mana-component="button"][class*="primary_"]:hover {
+    background: var(--rei-ice-soft) !important;
+}
+
+button[class*="secondary_"],
+[data-mana-component="button"][class*="secondary_"] {
+    background: rgba(90, 174, 224, 0.10) !important;
+    color: #cfe8f7 !important;
+    border: 1px solid rgba(90, 174, 224, 0.28) !important;
+    font-family: "Rajdhani", sans-serif !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+button[class*="danger_"],
+[data-mana-component="button"][class*="danger_"] {
+    background: var(--rei-red) !important;
+    color: #ffffff !important;
+}
+
+/* contenido de modales con vidrio */
+[class*="modalContentInner"] {
+    background: rgba(8, 13, 21, 0.84) !important;
+    backdrop-filter: blur(16px) saturate(1.05);
+    -webkit-backdrop-filter: blur(16px) saturate(1.05);
+}
+
+[class*="modalContentInner"] [class^="content_"],
+[class*="modalContentInner"] [class^="contentBody_"] {
+    background: transparent !important;
+}
+
+/* botones "expresivos" (Nitro): quitar el degradado blanco animado */
+[class*="expressiveBackground_"],
+[class*="expressiveFill_"],
+[class*="expressiveHoverContainer_"] {
+    display: none !important;
+}
+
+button[class*="expressive_"] {
+    background: rgba(90, 174, 224, 0.12) !important;
+    border: 1px solid rgba(90, 174, 224, 0.45) !important;
+    color: #bfe0f5 !important;
+}
+
+button[class*="expressive_"]:hover {
+    background: rgba(90, 174, 224, 0.22) !important;
+    border-color: var(--rei-ice) !important;
+}
+
+button[class*="expressive_"] [class*="buttonChildren"] {
+    color: #cfe8f7 !important;
+    font-family: "Rajdhani", sans-serif !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* ============================================================
+   MODALES, POPOUTS, MENÚS, TOOLTIPS, TOASTS
+   ============================================================ */
+[class^="modal_"],
+[class^="root_"] [class^="modal_"] {
+    background: rgba(8, 13, 21, 0.92) !important;
+    border: 1px solid rgba(90, 174, 224, 0.20) !important;
+    box-shadow: 0 24px 60px rgba(2, 4, 9, 0.7) !important;
+    backdrop-filter: blur(16px) saturate(1.1);
+    -webkit-backdrop-filter: blur(16px) saturate(1.1);
+}
+
+[class^="popout_"],
+[class^="menu_"],
+[class^="submenu_"] {
+    background: rgba(8, 13, 21, 0.94) !important;
+    border: 1px solid rgba(90, 174, 224, 0.18) !important;
+    box-shadow: 0 18px 44px rgba(2, 4, 9, 0.65) !important;
+    backdrop-filter: blur(16px) saturate(1.1);
+    -webkit-backdrop-filter: blur(16px) saturate(1.1);
+}
+
+[class^="menu_"] [class*="item_"]:hover,
+[class^="menu_"] [role="menuitem"]:hover {
+    background: rgba(90, 174, 224, 0.14) !important;
+    color: var(--rei-white) !important;
+}
+
+[class^="menu_"] [class*="danger"]:hover,
+[class^="menu_"] [class*="colorDanger"]:hover {
+    background: var(--rei-red) !important;
+    color: #ffffff !important;
+}
+
+[class*="tooltip_"] {
+    background: rgba(5, 8, 15, 0.96) !important;
+    border: 1px solid rgba(90, 174, 224, 0.26) !important;
+    color: var(--rei-white) !important;
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 10px !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: 0 10px 30px rgba(2, 4, 9, 0.6) !important;
+}
+
+[class*="tooltip_"] [class*="tooltipPointer"] {
+    border-top-color: rgba(5, 8, 15, 0.96) !important;
+}
+
+[class^="toast_"] {
+    background: rgba(8, 13, 21, 0.96) !important;
+    border: 1px solid rgba(90, 174, 224, 0.26) !important;
+    border-left: 2px solid var(--rei-ice) !important;
+    color: var(--rei-white) !important;
+    box-shadow: 0 16px 40px rgba(2, 4, 9, 0.6) !important;
+}
+
+/* ============================================================
+   BADGES / VARIOS
+   ============================================================ */
+[class^="numberBadge_"] {
+    background: var(--rei-red) !important;
+    color: #ffffff !important;
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+}
+
+[class^="badge_"] {
+    box-shadow: 0 0 0 1px rgba(90, 174, 224, 0.25) !important;
+}
+
+[class*="divider_"] {
+    border-color: rgba(90, 174, 224, 0.12) !important;
+}
+
+[class^="scrollbar_"] [class*="thumb"],
+[class*="thin_"]::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb {
+    background: rgba(90, 174, 224, 0.30) !important;
+    border: none !important;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: rgba(90, 174, 224, 0.55) !important;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+*::-webkit-scrollbar {
+    width: 6px !important;
+    height: 6px !important;
+}
+
+/* barra superior de sección (Amigos, etc.) */
+[class^="container_"][class*="themed_"] {
+    background: rgba(9, 14, 23, 0.55) !important;
+    border-bottom: 1px solid rgba(90, 174, 224, 0.14) !important;
+}

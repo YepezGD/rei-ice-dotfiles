@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=REI ICE Plasma Setup
+Comment=Aplica el panel, fondos y colores REI ICE a Plasma
+Exec=__HOME__/.local/share/rei-ice/apply-plasma.sh
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-after=panel
+X-KDE-autostart-phase=2
