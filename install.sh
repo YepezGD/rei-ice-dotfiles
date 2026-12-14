@@ -5,7 +5,7 @@
 #  Hyprland + Noctalia + eww/MAGI + Plasma opcional
 #
 #  Uso (una linea):
-#    bash -c "$(curl -fsSL https://raw.githubusercontent.com/TU_USUARIO/rei-ice-dotfiles/main/install.sh)"
+#    bash -c "$(curl -fsSL https://raw.githubusercontent.com/YepezGD/rei-ice-dotfiles/main/install.sh)"
 #
 #  Opciones:
 #    --no-packages   No instalar paquetes (solo copiar configuracion)
@@ -16,7 +16,7 @@
 # ═══════════════════════════════════════════════════════════════════════
 set -euo pipefail
 
-REPO_URL="${REI_REPO_URL:-https://github.com/TU_USUARIO/rei-ice-dotfiles.git}"
+REPO_URL="${REI_REPO_URL:-https://github.com/YepezGD/rei-ice-dotfiles.git}"
 BRANCH="${REI_BRANCH:-main}"
 
 WITH_PACKAGES=1

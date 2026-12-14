@@ -26,10 +26,10 @@ El instalador detecta la distro automáticamente. Necesita **Hyprland ≥ 0.57**
 
 ## Instalación en una línea
 
-> Reemplaza `TU_USUARIO` por tu usuario de GitHub.
+> Reemplaza `YepezGD` por tu usuario de GitHub.
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/TU_USUARIO/rei-ice-dotfiles/main/install.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/YepezGD/rei-ice-dotfiles/main/install.sh)"
 ```
 
 El instalador:
@@ -59,7 +59,7 @@ bash install.sh --yes             # sin preguntas
 También puedes clonar y ejecutar en local:
 
 ```bash
-git clone https://github.com/TU_USUARIO/rei-ice-dotfiles.git
+git clone https://github.com/YepezGD/rei-ice-dotfiles.git
 cd rei-ice-dotfiles
 ./install.sh
 ```
