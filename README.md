@@ -351,7 +351,7 @@ En `extras/rei-ayanami/` están los temas Rei para Vencord/Discord, OBS, Telegra
 |---|---|
 | **Brave** | Wrapper `~/.local/bin/brave` + lanzador «Brave // REI ICE»: tema y nueva pestaña se cargan en cada arranque. |
 | **Discord** | Tema copiado a Vencord y añadido a `enabledThemes`; requiere Vencord. |
-| **OBS Studio** | Tema `com.rei.ayanami.obs` + fondo copiados y activados en `user.ini` (con OBS cerrado). |
+| **OBS Studio** | Tema `com.rei.ayanami.obs` + fondo copiados y activados en `user.ini` (con OBS cerrado). Si OBS nunca se abrió, ábrelo una vez, ciérralo y ejecuta `rei-app-themes --only obs`. |
 | **WhatsApp (Whatsie)** | Lanzador «WhatsApp · REI» que inyecta el CSS vía DevTools; no hay que reescanear el QR. |
 | **Telegram** | Tema `.tdesktop-theme` preparado; se activa enviándolo a Mensajes guardados (Telegram no admite temas por CLI). |
 

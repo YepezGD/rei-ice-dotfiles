@@ -1060,7 +1060,7 @@ fi
 
 if [ "$WITH_APP_THEMES" -eq 1 ]; then
     printf "  ${C_DIM}Temas de apps:${C_RESET} abre Brave y WhatsApp desde el menu (lanzadores REI).\n"
-    printf "  Discord usa Vencord; reinicia OBS para ver su tema.\n"
+    printf "  Discord usa Vencord; abre OBS (o reinicialo) para ver su tema.\n"
     printf "  Telegram: envia el .tdesktop-theme a Mensajes guardados y pulsa «Apply this theme».\n"
     printf "  Reaplicar: ${C_CYAN}rei-app-themes${C_RESET} · detalle: ${C_DIM}~/.local/share/rei-ayanami/README.md${C_RESET}\n\n"
 fi

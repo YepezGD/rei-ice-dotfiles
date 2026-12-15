@@ -316,6 +316,9 @@ obs_config_dir() {
         echo "$XDG_CONFIG_HOME/obs-studio"
     elif command -v obs >/dev/null 2>&1; then
         echo "$XDG_CONFIG_HOME/obs-studio"
+    elif command -v flatpak >/dev/null 2>&1 \
+        && flatpak info com.obsproject.Studio >/dev/null 2>&1; then
+        echo "$HOME/.var/app/com.obsproject.Studio/config/obs-studio"
     fi
 }
 
