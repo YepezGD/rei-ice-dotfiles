@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>REI ICE // MAGI SYSTEM — Dotfiles para CachyOS, Arch, Archcraft, Nobara y Fedora</title>
-<meta name="description" content="Hyprland, Noctalia, eww/MAGI, fondos y tema completo para CachyOS / Arch / Archcraft y Nobara / Fedora. Instalación en una línea y soporte NVIDIA híbrido.">
+<meta name="description" content="Hyprland, Noctalia, eww/MAGI, fondos, temas de apps y arranque/login Rei para CachyOS / Arch / Archcraft y Nobara / Fedora. Instalación en una línea; NVIDIA solo bajo petición.">
 <meta property="og:title" content="REI ICE // MAGI SYSTEM">
-<meta property="og:description" content="Dotfiles y tema completo para CachyOS / Arch / Archcraft y Nobara / Fedora. Instalación en una línea y soporte NVIDIA híbrido.">
+<meta property="og:description" content="Dotfiles y tema completo para CachyOS / Arch / Archcraft y Nobara / Fedora. Hyprland, Kitty, temas de apps y login de Rei. Instalación en una línea.">
 <meta property="og:image" content="preview.jpg">
 <meta name="theme-color" content="#0b1118">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -208,7 +208,7 @@
     <div class="wrap">
       <div class="kicker">CachyOS · Arch · Archcraft · Nobara · Fedora</div>
       <h1>REI <span class="accent">ICE</span><br><span style="font-size:.42em;letter-spacing:.3em;color:var(--muted)">MAGI SYSTEM</span></h1>
-      <p class="sub">Un escritorio completo con estética <b>NERV / MAGI</b>: Hyprland, Noctalia, widgets eww, terminales, fuentes, fondos y tema para apps. Reinstala <b>CachyOS, Archcraft o Nobara</b> y recupera todo con <b>una línea</b>.</p>
+      <p class="sub">Un escritorio completo con estética <b>NERV / MAGI</b>: Hyprland, Noctalia, widgets eww, terminales, fuentes, fondos, temas de apps y arranque/login de Rei. Reinstala <b>CachyOS, Archcraft o Nobara</b> y recupera todo con <b>una línea</b>.</p>
 
       <div class="chips">
         <span class="chip"><b>CachyOS</b> / Arch</span>
@@ -217,7 +217,8 @@
         <span class="chip"><b>Hyprland</b> Lua</span>
         <span class="chip"><b>Noctalia</b> shell</span>
         <span class="chip"><b>eww</b> MAGI</span>
-        <span class="chip"><b>NVIDIA</b> híbrido</span>
+        <span class="chip"><b>GRUB</b> + SDDM</span>
+        <span class="chip"><b>NVIDIA</b> solo con flag</span>
       </div>
 
       <div class="install" id="instalar-box">
@@ -253,11 +254,12 @@
         <article class="card"><span class="n">01</span><h3>Hyprland</h3><p>Animaciones spring, bordes celestes, blur, reglas de ventana, gestos, workspaces y atajos en módulos Lua.</p></article>
         <article class="card"><span class="n">02</span><h3>Noctalia</h3><p>Barra, dock, lanzador, notificaciones, OSD, bloqueo y plantillas de color para Kitty, GTK, Qt, btop y más.</p></article>
         <article class="card"><span class="n">03</span><h3>MAGI / eww</h3><p>Reloj, telemetría, MELCHIOR/BALTHASAR/CASPAR, espectro cava y media, con daemons de métricas incluidos.</p></article>
-        <article class="card"><span class="n">04</span><h3>Terminales</h3><p>Kitty con transparencia y cursor trail, Alacritty y Foot. JetBrains Mono + Rajdhani y prompt Pure.</p></article>
+        <article class="card"><span class="n">04</span><h3>Terminales</h3><p>Kitty completa: transparencia, cursor trail, padding, JetBrains Mono y paleta REI. Alacritty, Foot y prompt Pure.</p></article>
         <article class="card"><span class="n">05</span><h3>Tema del sistema</h3><p>adw-gtk3-dark, AdwaitaLegacy, Bibata-Modern-Ice, Adwaita Sans y plantillas Qt6. Paletas REI y MAGI.</p></article>
         <article class="card"><span class="n">06</span><h3>Fondos</h3><p>Colección Rei/NERV en 1920×1080, 1366×768 y 1024×768, más scripts para regenerarlos con Pillow.</p></article>
         <article class="card"><span class="n">07</span><h3>Apps</h3><p>Dolphin, Thunar, Firefox, Yazi, Micro, btop, Cava, Conky, Satty, Fastfetch, MangoHud, Gamemode.</p></article>
-        <article class="card"><span class="n">08</span><h3>Extras</h3><p>Temas Rei para Discord/Vencord, OBS, Telegram, WhatsApp, Brave NTP y esquema de Plasma REI ICE.</p></article>
+        <article class="card"><span class="n">08</span><h3>Temas de apps</h3><p>Brave con NTP propia, Discord/Vencord, OBS, WhatsApp (Whatsie) y Telegram, aplicados por <code>rei-app-themes</code>.</p></article>
+        <article class="card"><span class="n">09</span><h3>Arranque + login</h3><p>GRUB, Plymouth y SDDM/LightDM con Rei. En Archcraft el menú y la pantalla de inicio; en otros gestores no se toca nada.</p></article>
       </div>
     </div>
   </section>
@@ -274,9 +276,9 @@
 
       <div class="banner">
         <b>Compatible:</b> CachyOS/Arch/Archcraft con <code>pacman</code> + AUR, y Nobara/Fedora con <code>dnf</code> + COPR.<br>
-        <b>NVIDIA:</b> detecta portátiles híbridos (GTX 1050 = rama 580xx) y configura PRIME, DKMS y Wayland.<br>
-        <b>Opciones:</b> <code>--no-flatpak</code> · <code>--no-packages</code> · <code>--no-aur</code> · <code>--with-plasma</code> · <code>--with-nvidia</code> · <code>--yes</code><br>
-        El instalador respalda lo existente en <code>~/.config-backup-rei-FECHA/</code> antes de tocar nada.
+        <b>NVIDIA:</b> detecta la GPU pero <b>no toca el driver</b> salvo que pidas <code>--with-nvidia</code> (GTX 1050 = rama 580xx).<br>
+        <b>Opciones:</b> <code>--no-flatpak</code> · <code>--no-packages</code> · <code>--no-aur</code> · <code>--no-app-themes</code> · <code>--no-system-theme</code> · <code>--no-boot-theme</code> · <code>--no-login-theme</code> · <code>--with-plasma</code> · <code>--with-nvidia</code> · <code>--yes</code><br>
+        Los atajos de Hyprland siguen activos con ventanas en pantalla completa. El instalador respalda lo existente en <code>~/.config-backup-rei-FECHA/</code> antes de tocar nada.
       </div>
 
       <div class="actions">

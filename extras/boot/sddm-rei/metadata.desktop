@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=REI ICE
+Description=REI Ayanami / NERV MAGI login screen for Archcraft
+Author=REI ICE // MAGI SYSTEM
+Copyright=(c) REI ICE
+License=MIT
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf

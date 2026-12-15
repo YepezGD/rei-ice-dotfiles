@@ -2,7 +2,7 @@
 
 ![Vista previa](docs/preview.jpg)
 
-**Dotfiles y tema completo para CachyOS / Arch Linux / Archcraft y Nobara / Fedora**: Hyprland con configuración en Lua, barra **Noctalia**, widgets **MAGI/eww**, terminales, GTK/Qt, fuentes, fondos y scripts. Todo se instala con **una sola línea en la terminal**.
+**Dotfiles y tema completo para CachyOS / Arch Linux / Archcraft y Nobara / Fedora**: Hyprland con configuración en Lua, barra **Noctalia**, widgets **MAGI/eww**, terminales, GTK/Qt, fuentes, fondos, temas de apps y arranque/login de Rei. Todo se instala con **una sola línea en la terminal**.
 
 Inspirado en *Neon Genesis Evangelion*: paleta **REI ICE** (azul marino, blanco y celeste, con el rojo de los ojos de Rei como acento) y HUD **NERV/MAGI**.
 
@@ -39,12 +39,14 @@ El instalador:
 2. Instala los paquetes del sistema:
    - **Arch / CachyOS / Archcraft**: repos oficiales + AUR (`paru` o `yay`). Si no hay helper AUR, instala `yay-bin`.
    - **Fedora/Nobara**: activa los COPR necesarios y usa `dnf`.
-3. Detecta la GPU. En portátiles híbridos Intel + NVIDIA ofrece instalar el driver correcto (ver [NVIDIA](#nvidia-en-portátiles-híbridos-gtx-1050--intel)).
+3. Detecta la GPU, pero **no toca los drivers NVIDIA** salvo que lo pidas con `--with-nvidia` (ver [NVIDIA](#nvidia-en-portátiles-híbridos-gtx-1050--intel)).
 4. Instala las apps Flatpak (opcional, se puede omitir).
 5. **Respalda** tu configuración actual en `~/.config-backup-rei-FECHA/`.
 6. Copia configuraciones, scripts, fuentes, fondos y temas.
-7. Detecta tus monitores y genera `variables.lua` + `monitors.lua`.
-8. En Fedora/Nobara y Archcraft instala el prompt **Pure** de Fish con Fisher si el sistema no lo trae.
+7. Aplica los temas de Brave, Discord/Vencord, OBS, WhatsApp (Whatsie) y Telegram.
+8. Instala el tema de arranque y login cuando el equipo lo permite: GRUB, Plymouth y SDDM/LightDM (en Archcraft, menú y pantalla de Rei).
+9. Detecta tus monitores y genera `variables.lua` + `monitors.lua`.
+10. En Fedora/Nobara y Archcraft instala el prompt **Pure** de Fish con Fisher si el sistema no lo trae.
 
 Al terminar, **cierra sesión y entra a «Hyprland (uwsm-managed)»**. Si esa sesión no existe, el instalador ajusta los lanzadores y puedes entrar a **Hyprland** normal. En el primer inicio se aplican automáticamente la paleta REI, las plantillas de apps y los fondos.
 
@@ -55,10 +57,14 @@ bash install.sh --no-flatpak      # sin Flatpaks
 bash install.sh --no-packages     # solo copiar configuracion
 bash install.sh --no-aur          # (Arch) sin AUR, por tanto sin eww
 bash install.sh --with-plasma     # ademas Plasma + tema REI ICE para KDE
+bash install.sh --no-app-themes   # sin temas de Brave/Discord/OBS/WhatsApp/Telegram
+bash install.sh --no-system-theme # sin tema de GRUB/Plymouth/login
+bash install.sh --no-boot-theme   # sin tema del menu de arranque
+bash install.sh --no-login-theme  # sin tema de la pantalla de inicio
 bash install.sh --with-nvidia     # detecta la GPU e instala/configura NVIDIA
 bash install.sh --with-nvidia=hybrid   # portatil: iGPU + NVIDIA bajo demanda
 bash install.sh --with-nvidia=primary  # NVIDIA dibuja todo el escritorio
-bash install.sh --no-nvidia       # no tocar los drivers NVIDIA
+bash install.sh --no-nvidia       # no tocar los drivers NVIDIA (por defecto)
 bash install.sh --yes             # sin preguntas
 ```
 
@@ -77,7 +83,10 @@ cd rei-ice-dotfiles
 Probado con **GeForce GTX 1050 Mobile (Pascal)** + **Intel UHD Graphics 630 (Core i5-9300H)**. La GTX 1050 **no** es compatible con `nvidia-open`: necesita la rama propietaria **580xx**.
 
 ```bash
-# Instalación normal; el instalador detecta la GPU y pregunta
+# Instalación normal: NO se toca el driver de la GPU
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/YepezGD/rei-ice-dotfiles/main/install.sh)"
+
+# Solo si quieres instalar/configurar NVIDIA, pidelo explicitamente:
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/YepezGD/rei-ice-dotfiles/main/install.sh)" _ --with-nvidia
 
 # O bien, tras clonar:
@@ -136,6 +145,7 @@ En Arch el drop-in es `/etc/mkinitcpio.conf.d/rei-nvidia.conf` y se ejecuta `mki
 | **Tema** | GTK `adw-gtk3-dark`, iconos `AdwaitaLegacy`, cursor `Bibata-Modern-Ice`, fuentes Adwaita Sans + JetBrains Mono + Rajdhani. |
 | **Fondos** | Colección Rei/NERV en `~/Imágenes/MAGI` (1920×1080, 1366×768 y 1024×768). |
 | **Plasma (opcional)** | Esquema de colores `REI-ICE`, panel, fondo y autostart del tema. |
+| **Arranque + login** | Tema GRUB, splash Plymouth y pantalla SDDM/LightDM de Rei; se omite solo si el equipo usa otro gestor. |
 | **Extras** | Temas Rei para Discord/Vencord, OBS, Telegram, WhatsApp (Whatsie), Brave NTP y New Tab. |
 
 ---
@@ -195,6 +205,8 @@ Las listas están en `packages/pacman.txt`, `packages/aur.txt`, `packages/fedora
 - Usa el **`yay`** que Archcraft ya incluye; si está roto, el instalador intenta reinstalarlo desde el repo de Archcraft y, como último recurso, compila `yay-bin`.
 - Noctalia, Hyprland y los cursores Bibata salen de los repos de Arch; si una instantánea antigua no los tiene, se instalan desde AUR (`noctalia-git`, `bibata-cursor-theme`).
 - Archcraft no siempre ofrece la sesión `hyprland-uwsm.desktop`: el instalador detecta si existe y, si no, quita el prefijo `uwsm app --` de los lanzadores.
+- **Menú de arranque y login**: si Archcraft usa GRUB y SDDM, el instalador instala el tema Rei en ambos; si usa Limine, greetd o GDM, lo detecta y no toca el gestor actual. Puedes reaplicarlo con `rei-system-theme --boot` o `rei-system-theme --login`.
+- **Kitty**: se instala la configuración completa (`~/.config/kitty/kitty.conf` + `themes/noctalia.conf`), con transparencia, cursor trail y JetBrains Mono.
 - Solo se respaldan y sustituyen las carpetas que gestiona REI ICE (`hypr`, `noctalia`, `eww`, terminales, GTK/Qt, etc.). Tus configuraciones de Openbox, i3, bspwm u otros WMs de Archcraft no se tocan.
 
 ---
@@ -225,6 +237,8 @@ Las listas están en `packages/pacman.txt`, `packages/aur.txt`, `packages/fedora
 
 La lista completa está en `config/hypr/config/binds.lua`.
 
+Los atajos siguen respondiendo aunque haya una ventana en pantalla completa: `misc.lua` usa `binds.disable_keybind_grabbing = true`, así los juegos, navegadores y apps Electron no capturan las teclas de Hyprland.
+
 ---
 
 ## Estructura del repositorio
@@ -242,11 +256,13 @@ rei-ice-dotfiles/
 │   ├── fish/ uwsm/
 │   └── autostart/             # tema Plasma (opcional)
 ├── local/
-│   ├── bin/                   # magi-*, rei-ice-first-run y rei-prime-run
+│   ├── bin/                   # magi-*, rei-ice-first-run, rei-prime-run
+│   │                          # rei-app-themes y rei-system-theme
 │   └── share/                 # rei-ice (Plasma) + esquema de colores
 ├── wallpapers/                # fondos Rei / NERV
 ├── fonts/Rajdhani/            # fuente OFL incluida
-├── extras/rei-ayanami/        # temas para apps
+├── extras/rei-ayanami/        # temas para Brave/Discord/OBS/WhatsApp/Telegram
+├── extras/boot/               # temas GRUB, SDDM y Plymouth
 ├── packages/                  # pacman / AUR / fedora / COPR / flatpak
 └── docs/                      # landing para GitHub Pages
 ```
@@ -301,9 +317,62 @@ Instala Plasma (`plasma-meta` en Arch; `plasma-desktop` y `plasma-workspace` en 
 
 ---
 
+## Arranque y pantalla de inicio
+
+El instalador aplica el tema visual de Rei al arranque **solo cuando el equipo lo permite**, sin tocar drivers, módulos ni la línea de comandos del kernel:
+
+| Componente | Qué hace | Cuándo se aplica |
+|---|---|---|
+| **GRUB** | Menú con fondo Rei, entradas en cian y marco HUD. | Si existe `grub-mkconfig`/`grub2-mkconfig` y `/boot/grub` o `/boot/grub2`. |
+| **Plymouth** | Splash animado REI ICE durante el arranque. | Si Plymouth está instalado. No modifica `HOOKS` ni el cmdline. |
+| **SDDM** | Pantalla de login QML: fondo Rei, usuario, contraseña y sesión. | Si SDDM es el gestor activo (Archcraft). |
+| **LightDM GTK** | Fondo Rei en el greeter GTK. | Si LightDM es el gestor activo. |
+| **greetd / GDM** | No se toca nada; se avisa y se conserva tu configuración. | CachyOS con greetd, Fedora con GDM, etc. |
+
+Reaplicar o cambiar solo una parte:
+
+```bash
+rei-system-theme --dry-run          # ver que haria, sin cambios
+rei-system-theme --boot             # solo GRUB
+rei-system-theme --plymouth         # solo splash
+rei-system-theme --login            # solo SDDM/LightDM
+rei-system-theme --all              # todo
+```
+
+Los archivos originales quedan como `*.bak-rei`. Para desactivar el tema de GRUB, borra la línea `GRUB_THEME=` de `/etc/default/grub` y regenera la configuración.
+
+---
+
 ## Temas para aplicaciones
 
-En `extras/rei-ayanami/` están los temas Rei para Vencord/Discord, OBS, Telegram, WhatsApp (Whatsie), Brave y la página de nueva pestaña. Se copian a `~/.local/share/rei-ayanami/`. Sigue las instrucciones de su `README.md` para activarlos.
+En `extras/rei-ayanami/` están los temas Rei para Vencord/Discord, OBS, Telegram, WhatsApp (Whatsie), Brave y la página de nueva pestaña. El instalador los copia a `~/.local/share/rei-ayanami/` y ejecuta `rei-app-themes`, que deja cada tema activado cuando la app está instalada:
+
+| App | Cómo queda |
+|---|---|
+| **Brave** | Wrapper `~/.local/bin/brave` + lanzador «Brave // REI ICE»: tema y nueva pestaña se cargan en cada arranque. |
+| **Discord** | Tema copiado a Vencord y añadido a `enabledThemes`; requiere Vencord. |
+| **OBS Studio** | Tema `com.rei.ayanami.obs` + fondo copiados y activados en `user.ini` (con OBS cerrado). |
+| **WhatsApp (Whatsie)** | Lanzador «WhatsApp · REI» que inyecta el CSS vía DevTools; no hay que reescanear el QR. |
+| **Telegram** | Tema `.tdesktop-theme` preparado; se activa enviándolo a Mensajes guardados (Telegram no admite temas por CLI). |
+
+Reaplicar o elegir solo algunas apps:
+
+```bash
+rei-app-themes                       # todas
+rei-app-themes --only brave,obs      # solo Brave y OBS
+rei-app-themes --no-discord          # omitir Discord
+rei-app-themes --discord-patch       # ademas reparchar Vencord si Discord se actualizo
+```
+
+El detalle de cada tema está en `~/.local/share/rei-ayanami/README.md`.
+
+### Kitty
+
+La configuración completa de Kitty se copia a `~/.config/kitty` (`kitty.conf` + `themes/noctalia.conf`): transparencia, cursor trail, padding, JetBrains Mono y la paleta REI. Para reaplicarla sin reinstalar todo:
+
+```bash
+rei-app-themes --kitty
+```
 
 ---
 
@@ -319,6 +388,8 @@ cp -a ~/.config-backup-rei-FECHA/.config/hypr ~/.config/hypr
 ```
 
 Los scripts están en `~/.local/bin/magi-*` y `~/.local/bin/rei-ice-first-run`; los datos en `~/.local/share/rei-ice/`.
+
+Los temas de arranque/login dejan copias `*.bak-rei` (por ejemplo `/etc/default/grub.bak-rei`, `/etc/plymouth/plymouthd.conf.bak-rei` y `/etc/sddm.conf.d/99-rei-theme.conf.bak-rei`). Los temas de apps se revierten borrando el wrapper `~/.local/bin/brave`, el lanzador `~/.local/share/applications/com.ktechpit.whatsie.desktop` o desactivando el tema en la propia app.
 
 ---
 

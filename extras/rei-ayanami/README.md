@@ -6,6 +6,12 @@ y Telegram Desktop, a juego con Hyprland y Steam.
 Paleta: navy `#0b1118` / `#070a12`, cian `#5aaee0`, rojo Rei `#e23a4e`,
 blanco `#e8f2fa`, esquinas rectas, hairlines de 1px, Rajdhani + JetBrains Mono.
 
+> **Instalación automática:** `install.sh` copia esta carpeta a
+> `~/.local/share/rei-ayanami/` y ejecuta `rei-app-themes`, que crea los
+> lanzadores de Brave y WhatsApp, activa el tema de Discord/Vencord y el de
+> OBS cuando están instalados. Telegram se aplica a mano (más abajo).
+> Para reaplicar: `rei-app-themes` o `rei-app-themes --only brave,obs`.
+
 ---
 
 ## Brave

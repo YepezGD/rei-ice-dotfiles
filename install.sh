@@ -12,9 +12,11 @@
 #    --no-aur        (Arch) No instalar paquetes AUR (eww)
 #    --no-flatpak    No instalar Flatpaks
 #    --with-plasma   Instalar Plasma y el tema REI ICE para KDE
-#    --with-nvidia   Instalar drivers NVIDIA y configurar GPU (auto)
+#    --no-app-themes    No aplicar temas de Brave/Discord/OBS/WhatsApp/Telegram
+#    --no-system-theme  No instalar temas de GRUB/Plymouth/login
+#    --with-nvidia   Instalar drivers NVIDIA y configurar GPU (solo si se pide)
 #    --with-nvidia=hybrid|primary  Forzar modo hibrido o NVIDIA principal
-#    --no-nvidia     No tocar los drivers NVIDIA
+#    --no-nvidia     No tocar los drivers NVIDIA (por defecto)
 #    --yes           Sin preguntas
 # ═══════════════════════════════════════════════════════════════════════
 set -euo pipefail
@@ -26,17 +28,30 @@ WITH_PACKAGES=1
 WITH_AUR=1
 WITH_FLATPAK=1
 WITH_PLASMA=0
+WITH_SYSTEM_THEME=1
+WITH_BOOT_THEME=1
+WITH_LOGIN_THEME=1
+WITH_APP_THEMES=1
 ASSUME_YES=0
 NVIDIA_REQ=""
 NVIDIA_DISABLE=0
 NVIDIA_MODE="${REI_NVIDIA_MODE:-auto}"
 
-for arg in "$@"; do
+while [ "$#" -gt 0 ]; do
+    arg="$1"
     case "$arg" in
         --no-packages) WITH_PACKAGES=0 ;;
         --no-aur)      WITH_AUR=0 ;;
         --no-flatpak)  WITH_FLATPAK=0 ;;
         --with-plasma) WITH_PLASMA=1 ;;
+        --with-boot-theme)  WITH_BOOT_THEME=1; WITH_SYSTEM_THEME=1 ;;
+        --no-boot-theme)    WITH_BOOT_THEME=0 ;;
+        --with-login-theme) WITH_LOGIN_THEME=1; WITH_SYSTEM_THEME=1 ;;
+        --no-login-theme)   WITH_LOGIN_THEME=0 ;;
+        --with-system-theme) WITH_SYSTEM_THEME=1; WITH_BOOT_THEME=1; WITH_LOGIN_THEME=1 ;;
+        --no-system-theme)   WITH_SYSTEM_THEME=0; WITH_BOOT_THEME=0; WITH_LOGIN_THEME=0 ;;
+        --with-app-themes) WITH_APP_THEMES=1 ;;
+        --no-app-themes)   WITH_APP_THEMES=0 ;;
         --with-nvidia|--nvidia) NVIDIA_REQ=1; NVIDIA_MODE="${REI_NVIDIA_MODE:-auto}" ;;
         --with-nvidia=*) NVIDIA_REQ=1; NVIDIA_MODE="${arg#*=}" ;;
         --no-nvidia)   NVIDIA_REQ=0; NVIDIA_DISABLE=1 ;;
@@ -53,10 +68,15 @@ Opciones:
   --no-aur        (Arch) No instalar paquetes AUR (eww)
   --no-flatpak    No instalar Flatpaks
   --with-plasma   Instalar Plasma y el tema REI ICE para KDE
+  --no-boot-theme   No instalar el tema del menu de arranque (GRUB)
+  --no-login-theme  No instalar el tema de inicio de sesion (SDDM/LightDM)
+  --no-system-theme No instalar ningun tema de arranque ni login
+  --no-app-themes   No aplicar los temas de Brave/Discord/OBS/WhatsApp/Telegram
+  --with-app-themes Volver a aplicar los temas de aplicaciones
   --with-nvidia   Instalar drivers NVIDIA y configurar la GPU
   --with-nvidia=hybrid    Portatil: iGPU dibuja el escritorio, NVIDIA bajo demanda
   --with-nvidia=primary   NVIDIA dibuja todo el escritorio
-  --no-nvidia     No tocar los drivers NVIDIA
+  --no-nvidia     No tocar los drivers NVIDIA (por defecto)
   --yes, -y       Sin preguntas
 
 Variables:
@@ -65,10 +85,13 @@ Variables:
   REI_GPU=nvidia-580|nvidia-470|nvidia-open|none  Forzar deteccion de GPU
   REI_REPO_URL=<url>       Repositorio alternativo para clonar
   REI_BRANCH=<rama>        Rama a usar (por defecto main)
+
+Los temas nunca modifican drivers, modulos ni parametros del kernel.
 EOF
             exit 0 ;;
         *) echo "Opcion desconocida: $arg" >&2; exit 1 ;;
     esac
+    shift
 done
 
 case "$NVIDIA_MODE" in
@@ -709,14 +732,8 @@ if [ "$GPU_NVIDIA" -eq 1 ]; then
         log "Drivers NVIDIA omitidos (--no-nvidia)."
     elif [ "$NVIDIA_REQ" = "1" ]; then
         ENABLE_NVIDIA=1
-    elif [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ]; then
-        printf "${C_YEL}"
-        printf "  Se detecto una GPU NVIDIA. Instalar el driver %s y configurar el escritorio en modo %s?\\n" "$GPU_BRANCH" "$NVIDIA_MODE"
-        printf "${C_RESET}"
-        read -r -p "  Instalar NVIDIA? [s/N] " nv_answer
-        [[ "$nv_answer" =~ ^([sSyY]|si|sí)$ ]] && ENABLE_NVIDIA=1
     else
-        warn "GPU NVIDIA detectada pero no se pedira el driver. Usa --with-nvidia para instalarlo."
+        warn "GPU NVIDIA detectada; no se toca el driver. Usa --with-nvidia solo si lo quieres instalar."
     fi
 else
     [ "$NVIDIA_REQ" = "1" ] && warn "No se detecto GPU NVIDIA; se omite --with-nvidia."
@@ -823,6 +840,27 @@ if [ -d "$SRC_DIR/extras/rei-ayanami" ]; then
     cp -a "$SRC_DIR/extras/rei-ayanami" "$HOME/.local/share/rei-ayanami"
 fi
 
+# Temas de arranque y login: se guardan junto a los demas datos para poder
+# reaplicarlos despues con rei-system-theme sin volver a clonar el repo.
+if [ -d "$SRC_DIR/extras/boot" ]; then
+    REI_DATA="$HOME/.local/share/rei-ice"
+    mkdir -p "$REI_DATA"
+    backup_path "$REI_DATA/boot"
+    mkdir -p "$REI_DATA/boot/assets"
+    cp -a "$SRC_DIR/extras/boot/." "$REI_DATA/boot/"
+    for f in limine-rei-1920x1080.png rei-ice-1920x1080.png; do
+        [ -f "$SRC_DIR/wallpapers/$f" ] && cp -f "$SRC_DIR/wallpapers/$f" "$REI_DATA/boot/assets/$f"
+    done
+fi
+
+# Copia de Kitty para poder reaplicar la configuracion con
+# `rei-app-themes --kitty` (el instalador ya la deja en ~/.config/kitty).
+if [ -d "$SRC_DIR/config/kitty" ]; then
+    backup_path "$HOME/.local/share/rei-ice/kitty"
+    mkdir -p "$HOME/.local/share/rei-ice"
+    cp -a "$SRC_DIR/config/kitty" "$HOME/.local/share/rei-ice/kitty"
+fi
+
 # Fuentes incluidas (Rajdhani, OFL)
 if [ -d "$SRC_DIR/fonts" ]; then
     log "Instalando fuentes en ~/.local/share/fonts ..."
@@ -841,6 +879,35 @@ log "Copiando fondos a $PICTURES/MAGI ..."
 mkdir -p "$PICTURES/MAGI"
 cp -a "$SRC_DIR"/wallpapers/*.png "$PICTURES/MAGI/" 2>/dev/null || true
 cp -a "$SRC_DIR"/wallpapers/*.gif "$PICTURES/MAGI/" 2>/dev/null || true
+
+# ── Temas de aplicaciones ──────────────────────────────────────────────
+if [ "$WITH_APP_THEMES" -eq 1 ]; then
+    if [ -x "$HOME/.local/bin/rei-app-themes" ]; then
+        log "Aplicando temas de Brave, Discord, OBS, WhatsApp y Telegram..."
+        "$HOME/.local/bin/rei-app-themes" \
+            || warn "Algun tema de aplicacion no se pudo aplicar; revisa la salida anterior."
+    else
+        warn "No se encontro rei-app-themes; se omiten los temas de aplicaciones."
+    fi
+else
+    log "Temas de aplicaciones omitidos (--no-app-themes)."
+fi
+
+# ── Tema de arranque y pantalla de inicio ──────────────────────────────
+if [ "$WITH_SYSTEM_THEME" -eq 1 ]; then
+    if [ -x "$HOME/.local/bin/rei-system-theme" ]; then
+        THEME_ARGS=()
+        [ "$WITH_BOOT_THEME" -eq 1 ]  || THEME_ARGS+=(--no-boot)
+        [ "$WITH_LOGIN_THEME" -eq 1 ] || THEME_ARGS+=(--no-login)
+        log "Instalando el tema de arranque y login (GRUB/Plymouth/SDDM)..."
+        "$HOME/.local/bin/rei-system-theme" "${THEME_ARGS[@]}" \
+            || warn "El tema del sistema no se pudo aplicar por completo."
+    else
+        warn "No se encontro rei-system-theme; se omiten arranque y login."
+    fi
+else
+    log "Temas de arranque y login omitidos (--no-system-theme)."
+fi
 
 # ── Deteccion de monitores ─────────────────────────────────────────────
 detect_monitors() {
@@ -950,6 +1017,13 @@ printf "  ${C_DIM}Respaldo:${C_RESET} %s\n" "$BACKUP"
 printf "  ${C_DIM}Fondos:${C_RESET}   %s/MAGI\n" "$PICTURES"
 printf "  ${C_DIM}Monitor:${C_RESET}  %s\n" "$M1"
 printf "  ${C_DIM}Sesion:${C_RESET}   %s\n" "$SESSION_HINT"
+printf "  ${C_DIM}Kitty:${C_RESET}    ~/.config/kitty (tema noctalia REI)\n"
+if [ "$WITH_APP_THEMES" -eq 1 ]; then
+    printf "  ${C_DIM}Temas:${C_RESET}    Brave, Discord, OBS, WhatsApp y Telegram\n"
+fi
+if [ "$WITH_SYSTEM_THEME" -eq 1 ]; then
+    printf "  ${C_DIM}Arranque:${C_RESET} GRUB/Plymouth/login (si el equipo lo permite)\n"
+fi
 if [ "$NVIDIA_ACTIVE" -eq 1 ]; then
     printf "  ${C_DIM}GPU:${C_RESET}      NVIDIA rama %s, modo %s\n" "$GPU_BRANCH" "$NVIDIA_MODE"
 fi
@@ -976,4 +1050,17 @@ fi
 if [ "$WITH_PLASMA" -eq 1 ]; then
     printf "  Plasma: el tema REI ICE se aplica al iniciar la sesion de KDE.\n"
     printf "  Manual: %s\n\n" "~/.local/share/rei-ice/apply-plasma.sh"
+fi
+
+if [ "$WITH_SYSTEM_THEME" -eq 1 ]; then
+    printf "  ${C_DIM}Tema de arranque/login:${C_RESET} se vera al reiniciar.\n"
+    printf "  Reaplicar o cambiar solo una parte: ${C_CYAN}rei-system-theme --boot|--login|--plymouth${C_RESET}\n"
+    printf "  Los originales quedan como ${C_DIM}*.bak-rei${C_RESET}; no se toco el kernel ni los drivers.\n\n"
+fi
+
+if [ "$WITH_APP_THEMES" -eq 1 ]; then
+    printf "  ${C_DIM}Temas de apps:${C_RESET} abre Brave y WhatsApp desde el menu (lanzadores REI).\n"
+    printf "  Discord usa Vencord; reinicia OBS para ver su tema.\n"
+    printf "  Telegram: envia el .tdesktop-theme a Mensajes guardados y pulsa «Apply this theme».\n"
+    printf "  Reaplicar: ${C_CYAN}rei-app-themes${C_RESET} · detalle: ${C_DIM}~/.local/share/rei-ayanami/README.md${C_RESET}\n\n"
 fi

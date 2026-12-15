@@ -1,4 +1,10 @@
 hl.config({
+    -- Atajos siempre activos, incluso con una ventana en pantalla completa.
+    -- Evita que los clientes (juegos, navegadores, apps Electron) capturen
+    -- las teclas y dejen de responder los binds de Hyprland.
+    binds = {
+        disable_keybind_grabbing = true,
+    },
     dwindle = {
         preserve_split = true,
     },

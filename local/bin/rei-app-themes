@@ -1,0 +1,488 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════
+#  REI ICE // MAGI SYSTEM — temas de aplicaciones
+#
+#  Aplica los temas REI a Brave, Discord (Vencord), OBS Studio,
+#  WhatsApp (Whatsie) y deja listo el de Telegram.
+#
+#  No toca drivers, kernel, GPU ni la configuracion de Hyprland.
+#
+#  Uso:
+#    rei-app-themes                  # todos los temas disponibles
+#    rei-app-themes --only brave,obs # solo algunos
+#    rei-app-themes --no-discord     # omitir uno
+#    rei-app-themes --discord-patch  # ademas reparchar Vencord en Discord
+# ═══════════════════════════════════════════════════════════════════════
+set -euo pipefail
+
+XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+SHARE="$XDG_DATA_HOME/rei-ayanami"
+BIN="$HOME/.local/bin"
+APPS="$XDG_DATA_HOME/applications"
+ICONS="$XDG_DATA_HOME/icons/rei-ayanami"
+
+WITH_BRAVE=1
+WITH_DISCORD=1
+WITH_OBS=1
+WITH_WHATSIRE=1
+WITH_TELEGRAM=1
+WITH_KITTY=0
+DISCORD_PATCH=0
+ONLY=""
+
+C_RESET='\033[0m'; C_CYAN='\033[1;36m'; C_YEL='\033[1;33m'
+C_RED='\033[1;31m'; C_DIM='\033[2m'; C_OK='\033[1;32m'
+log()  { printf "${C_CYAN}[rei-app]${C_RESET} %s\n" "$*"; }
+ok()   { printf "${C_OK}[  ok  ]${C_RESET} %s\n" "$*"; }
+warn() { printf "${C_YEL}[ aviso]${C_RESET} %s\n" "$*"; }
+say()  { printf "${C_DIM}         %s${C_RESET}\n" "$*"; }
+die()  { printf "${C_RED}[ error]${C_RESET} %s\n" "$*" >&2; exit 1; }
+
+usage() {
+    cat <<'EOF'
+REI ICE // temas de aplicaciones
+
+Uso:
+  rei-app-themes [opciones]
+
+Opciones:
+  --only LISTA       Solo brave,discord,obs,whatsie,telegram,kitty
+  --no-brave         Omite Brave
+  --no-discord       Omite Discord / Vencord
+  --no-obs           Omite OBS Studio
+  --no-whatsie       Omite WhatsApp (Whatsie)
+  --no-telegram      Omite el aviso de Telegram
+  --kitty            Reaplica ~/.config/kitty desde la copia de REI
+  --discord-patch    Reaplica Vencord a Discord si hace falta
+  -h, --help         Esta ayuda
+
+Los archivos existentes se respaldan antes de sustituirse.
+Nunca modifica drivers, kernel, GPU ni Hyprland.
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+    arg="$1"
+    case "$arg" in
+        --only)          shift; ONLY="${1:-}"; [ -n "$ONLY" ] || die "--only necesita una lista" ;;
+        --only=*)        ONLY="${arg#*=}" ;;
+        --no-brave)      WITH_BRAVE=0 ;;
+        --no-discord)    WITH_DISCORD=0 ;;
+        --no-obs)        WITH_OBS=0 ;;
+        --no-whatsie)    WITH_WHATSIRE=0 ;;
+        --no-telegram)   WITH_TELEGRAM=0 ;;
+        --kitty)         WITH_KITTY=1 ;;
+        --discord-patch) DISCORD_PATCH=1 ;;
+        --all)           WITH_BRAVE=1; WITH_DISCORD=1; WITH_OBS=1; WITH_WHATSIRE=1; WITH_TELEGRAM=1 ;;
+        -h|--help)       usage; exit 0 ;;
+        *) die "Opcion desconocida: $arg (usa --help)" ;;
+    esac
+    shift
+done
+
+if [ -n "$ONLY" ]; then
+    WITH_BRAVE=0; WITH_DISCORD=0; WITH_OBS=0; WITH_WHATSIRE=0; WITH_TELEGRAM=0; WITH_KITTY=0
+    IFS=',' read -r -a _only <<<"$ONLY"
+    for item in "${_only[@]}"; do
+        case "$item" in
+            brave)    WITH_BRAVE=1 ;;
+            discord)  WITH_DISCORD=1 ;;
+            obs)      WITH_OBS=1 ;;
+            whatsie)  WITH_WHATSIRE=1 ;;
+            telegram) WITH_TELEGRAM=1 ;;
+            kitty)    WITH_KITTY=1 ;;
+            *) die "Elemento desconocido en --only: $item" ;;
+        esac
+    done
+fi
+
+[ -d "$SHARE" ] || die "No existe $SHARE. Ejecuta primero el instalador de REI ICE."
+
+backup_file() {
+    local f="$1"
+    [ -e "$f" ] || return 0
+    local b="$f.bak-rei"
+    [ -e "$b" ] || cp -a "$f" "$b"
+}
+
+# ── Kitty (opcional: copy installed by install.sh) ─────────────────────
+apply_kitty() {
+    local src="$XDG_DATA_HOME/rei-ice/kitty"
+    if [ ! -f "$src/kitty.conf" ]; then
+        warn "No hay copia de Kitty en $src; se omite."
+        return 0
+    fi
+    local dst="$XDG_CONFIG_HOME/kitty"
+    if [ -d "$dst" ]; then
+        local b="$dst.bak-rei"
+        [ -e "$b" ] || cp -a "$dst" "$b"
+    fi
+    mkdir -p "$dst"
+    cp -a "$src/." "$dst/"
+    ok "Kitty: configuracion REI aplicada en $dst"
+}
+
+# ── Brave ──────────────────────────────────────────────────────────────
+apply_brave() {
+    local theme="$SHARE/brave-theme" ntp="$SHARE/brave-ntp"
+    if [ ! -d "$theme" ] || [ ! -d "$ntp" ]; then
+        warn "Faltan las extensiones de Brave en $SHARE; se omite."
+        return 0
+    fi
+
+    mkdir -p "$BIN" "$APPS" "$ICONS"
+
+    local icon="$SHARE/brave-icon/brave-rei.png"
+    if [ -f "$icon" ]; then
+        cp -f "$icon" "$ICONS/brave-rei.png"
+        icon="$ICONS/brave-rei.png"
+    else
+        icon="$ICONS/brave-rei.png"
+    fi
+
+    if [ -e "$BIN/brave" ]; then
+        backup_file "$BIN/brave"
+    fi
+    cat >"$BIN/brave" <<EOF
+#!/bin/sh
+# REI ICE // Brave: carga el tema y la nueva pestaña REI en cada arranque.
+# Borra este archivo para volver a Brave sin tema.
+REI_EXT="$theme,$ntp"
+for b in /opt/brave-bin/brave /usr/bin/brave-browser /usr/bin/brave /usr/bin/brave-browser-stable; do
+    [ -x "\$b" ] && exec "\$b" --load-extension="\$REI_EXT" "\$@"
+done
+echo "Brave no encontrado. Instala brave-bin o brave-browser." >&2
+exit 1
+EOF
+    chmod +x "$BIN/brave"
+
+    if [ -e "$APPS/brave-browser.desktop" ]; then
+        backup_file "$APPS/brave-browser.desktop"
+    fi
+    cat >"$APPS/brave-browser.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Name=Brave // REI ICE
+GenericName=Web Browser
+Comment=Navegador Brave con el tema REI ICE
+StartupNotify=true
+StartupWMClass=brave-browser
+TryExec=$BIN/brave
+Exec=$BIN/brave %U
+Terminal=false
+Icon=$icon
+Type=Application
+Categories=Network;WebBrowser;
+MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xhtml_xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/about;x-scheme-handler/unknown;x-scheme-handler/http;x-scheme-handler/https;
+Actions=new-window;new-private-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=$BIN/brave
+
+[Desktop Action new-private-window]
+Name=New Incognito Window
+Exec=$BIN/brave --incognito
+EOF
+    ok "Brave: lanzador y tema instalados ($BIN/brave)."
+    say "Abre Brave desde el menu como «Brave // REI ICE»."
+
+    # Limpieza de la interfaz (sidebar, Rewards, wallet, footer de la NTP).
+    # Solo se toca si Brave esta cerrado; el resto del perfil no se modifica.
+    local prefs="$XDG_CONFIG_HOME/BraveSoftware/Brave-Browser/Default/Preferences"
+    if [ ! -f "$prefs" ]; then
+        say "Abre Brave una vez y vuelve a ejecutar rei-app-themes para limpiar su interfaz."
+        return 0
+    fi
+    if pgrep -x brave >/dev/null 2>&1 \
+        || { command -v flatpak >/dev/null 2>&1 && flatpak ps 2>/dev/null | grep -qi 'brave'; }; then
+        warn "Brave esta abierto: cierra Brave y vuelve a ejecutar para limpiar su interfaz."
+        return 0
+    fi
+    command -v python3 >/dev/null 2>&1 || return 0
+
+    backup_file "$prefs"
+    python3 - "$prefs" <<'PY' || warn "No se pudieron ajustar las preferencias de Brave."
+import json, sys
+
+path = sys.argv[1]
+with open(path, encoding="utf-8") as fh:
+    data = json.load(fh)
+
+changes = {
+    ("brave", "sidebar", "sidebar_show_option"): 3,
+    ("brave", "show_side_panel_button"): False,
+    ("brave", "show_bookmarks_button"): False,
+    ("brave", "show_screenshot_button"): False,
+    ("brave", "wallet", "show_wallet_icon_on_toolbar"): False,
+    ("brave", "ai_chat", "show_toolbar_button"): False,
+    ("brave", "rewards", "show_brave_rewards_button_in_location_bar"): False,
+    ("brave", "new_tab_page", "show_brave_news"): False,
+    ("brave", "new_tab_page", "show_brave_vpn"): False,
+    ("brave", "new_tab_page", "show_rewards"): False,
+    ("brave", "new_tab_page", "show_stats"): False,
+    ("brave", "new_tab_page", "show_together"): False,
+    ("brave", "new_tab_page", "clock_format"): "24",
+    ("NewTabPage", "FooterVisible"): False,
+    ("ntp_footer", "settings", "extension_attribution"): False,
+}
+
+for keys, value in changes.items():
+    node = data
+    for key in keys[:-1]:
+        child = node.get(key)
+        if not isinstance(child, dict):
+            child = {}
+            node[key] = child
+        node = child
+    node[keys[-1]] = value
+
+with open(path, "w", encoding="utf-8") as fh:
+    json.dump(data, fh, indent=2, ensure_ascii=False)
+    fh.write("\n")
+PY
+    ok "Brave: interfaz limpia (sin sidebar, Rewards ni footer de la NTP)."
+}
+
+# ── Discord / Vencord ──────────────────────────────────────────────────
+apply_discord() {
+    local src="$SHARE/discord-theme/ReiAyanami.theme.css"
+    local vencord="$XDG_CONFIG_HOME/Vencord"
+    local dst="$vencord/themes/ReiAyanami.theme.css"
+
+    if [ ! -f "$src" ]; then
+        warn "No existe $src; se omite Discord."
+        return 0
+    fi
+
+    if ! command -v discord >/dev/null 2>&1 \
+        && [ ! -d "$XDG_CONFIG_HOME/discord" ] \
+        && [ ! -d "$HOME/.var/app/com.discordapp.Discord" ] \
+        && [ ! -d "$vencord" ]; then
+        warn "Discord no esta instalado; se omite su tema."
+        return 0
+    fi
+
+    mkdir -p "$vencord/themes"
+    cp -f "$src" "$dst"
+    ok "Discord: tema copiado en $dst"
+
+    local settings="$vencord/settings/settings.json"
+    if pgrep -x -i discord >/dev/null 2>&1 \
+        || { command -v flatpak >/dev/null 2>&1 && flatpak ps 2>/dev/null | grep -qi 'discord'; }; then
+        warn "Discord esta abierto: el tema se copio, pero no se activo para no pisar sus ajustes."
+        say "Cierra Discord, vuelve a ejecutar rei-app-themes y abrelo de nuevo."
+    elif [ -f "$settings" ] && command -v python3 >/dev/null 2>&1; then
+        backup_file "$settings"
+        python3 - "$settings" <<'PY' || warn "No se pudo activar el tema en Vencord."
+import json, sys
+path = sys.argv[1]
+try:
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+except Exception:
+    data = {}
+themes = data.get("enabledThemes")
+if not isinstance(themes, list):
+    themes = []
+if "ReiAyanami.theme.css" not in themes:
+    themes.append("ReiAyanami.theme.css")
+data["enabledThemes"] = themes
+with open(path, "w", encoding="utf-8") as fh:
+    json.dump(data, fh, indent=4, ensure_ascii=False)
+    fh.write("\n")
+PY
+        ok "Discord: tema activado en Vencord."
+    else
+        warn "Vencord no esta instalado o no hay settings.json."
+        say "Instala Vencord y activa «Rei Ayanami // REI ICE» en Ajustes > Themes."
+        say "Ayuda: $SHARE/discord-theme/reinstall-vencord.sh"
+    fi
+
+    if [ "$DISCORD_PATCH" -eq 1 ] && [ -x "$SHARE/discord-theme/reinstall-vencord.sh" ]; then
+        log "Reparchando Vencord en Discord..."
+        "$SHARE/discord-theme/reinstall-vencord.sh" --force \
+            || warn "El reparchado de Vencord fallo; revisa su salida."
+    fi
+}
+
+# ── OBS Studio ─────────────────────────────────────────────────────────
+obs_config_dir() {
+    if [ -d "$HOME/.var/app/com.obsproject.Studio" ]; then
+        echo "$HOME/.var/app/com.obsproject.Studio/config/obs-studio"
+    elif [ -d "$XDG_CONFIG_HOME/obs-studio" ]; then
+        echo "$XDG_CONFIG_HOME/obs-studio"
+    elif command -v obs >/dev/null 2>&1; then
+        echo "$XDG_CONFIG_HOME/obs-studio"
+    fi
+}
+
+apply_obs() {
+    local src="$SHARE/obs-theme"
+    [ -f "$src/ReiAyanami.ovt" ] || { warn "No existe el tema de OBS; se omite."; return 0; }
+
+    local obs
+    obs="$(obs_config_dir || true)"
+    if [ -z "$obs" ]; then
+        warn "OBS Studio no esta instalado; se omite su tema."
+        return 0
+    fi
+
+    mkdir -p "$obs/themes/ReiAyanami"
+    cp -f "$src/ReiAyanami.ovt" "$obs/themes/ReiAyanami.ovt"
+    if [ -f "$src/assets/bg-rei.png" ]; then
+        cp -f "$src/assets/bg-rei.png" "$obs/themes/ReiAyanami/bg-rei.png"
+    fi
+    ok "OBS: tema copiado en $obs/themes."
+
+    local ini="$obs/user.ini"
+    if [ ! -f "$ini" ]; then
+        warn "OBS aun no tiene user.ini; abre OBS una vez y vuelve a ejecutar este script."
+        return 0
+    fi
+
+    if pgrep -x obs >/dev/null 2>&1 \
+        || { command -v flatpak >/dev/null 2>&1 && flatpak ps 2>/dev/null | grep -q 'com\.obsproject\.Studio'; }; then
+        warn "OBS esta abierto: cierra OBS y vuelve a ejecutar para activar el tema."
+        return 0
+    fi
+
+    backup_file "$ini"
+    if command -v python3 >/dev/null 2>&1; then
+        python3 - "$ini" <<'PY'
+import sys
+path = sys.argv[1]
+with open(path, encoding="utf-8", errors="replace") as fh:
+    lines = fh.readlines()
+
+wanted = {"Theme": "com.rei.ayanami.obs", "AutoReload": "true"}
+out, in_section, seen = [], False, set()
+for line in lines:
+    stripped = line.strip()
+    if stripped.startswith("[") and stripped.endswith("]"):
+        if in_section:
+            for key, value in wanted.items():
+                if key not in seen:
+                    out.append(f"{key}={value}\n")
+        in_section = stripped == "[Appearance]"
+        seen = set()
+        out.append(line)
+        continue
+    if in_section and "=" in stripped:
+        key = stripped.split("=", 1)[0].strip()
+        if key in wanted:
+            indent = line[: len(line) - len(line.lstrip())]
+            out.append(f"{indent}{key}={wanted[key]}\n")
+            seen.add(key)
+            continue
+    out.append(line)
+
+if in_section:
+    for key, value in wanted.items():
+        if key not in seen:
+            out.append(f"{key}={value}\n")
+if not any(l.strip() == "[Appearance]" for l in lines):
+    if out and not out[-1].endswith("\n"):
+        out.append("\n")
+    out.append("[Appearance]\n")
+    for key, value in wanted.items():
+        out.append(f"{key}={value}\n")
+
+with open(path, "w", encoding="utf-8") as fh:
+    fh.writelines(out)
+PY
+        ok "OBS: tema REI activado en user.ini."
+    else
+        warn "python3 no esta disponible; activa el tema en OBS > Ajustes > Apariencia."
+    fi
+}
+
+# ── WhatsApp (Whatsie) ─────────────────────────────────────────────────
+apply_whatsie() {
+    local launcher="$SHARE/whatsie/whatsie-rei"
+    [ -f "$launcher" ] || { warn "No existe el lanzador de Whatsie; se omite."; return 0; }
+
+    chmod +x "$launcher" "$SHARE/whatsie/rei-injector.py" 2>/dev/null || true
+
+    if command -v flatpak >/dev/null 2>&1; then
+        if ! flatpak info com.ktechpit.whatsie >/dev/null 2>&1; then
+            warn "Whatsie (com.ktechpit.whatsie) no esta instalado; se omite."
+            say "Instalalo con: flatpak install flathub com.ktechpit.whatsie"
+            return 0
+        fi
+    else
+        warn "flatpak no esta instalado; se omite Whatsie."
+        return 0
+    fi
+
+    mkdir -p "$APPS"
+    if [ -e "$APPS/com.ktechpit.whatsie.desktop" ]; then
+        backup_file "$APPS/com.ktechpit.whatsie.desktop"
+    fi
+    cat >"$APPS/com.ktechpit.whatsie.desktop" <<EOF
+[Desktop Entry]
+Name=WhatsApp · REI
+GenericName=WhatsApp Web Client
+Comment=WhatsApp Web con el tema REI ICE
+Icon=com.ktechpit.whatsie
+Exec=$launcher @@u %u @@
+Terminal=false
+Type=Application
+Categories=Network;InstantMessaging;Chat;Qt;
+Keywords=Whatsie;WhatsApp;Chat;Messaging;
+StartupWMClass=com.ktechpit.whatsie
+StartupNotify=true
+MimeType=x-scheme-handler/whatsapp;
+X-GNOME-UsesNotifications=true
+Actions=NewChat;Settings;Quit;
+X-Flatpak=com.ktechpit.whatsie
+
+[Desktop Action NewChat]
+Name=New chat
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=whatsie com.ktechpit.whatsie --new-chat
+
+[Desktop Action Settings]
+Name=Settings
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=whatsie com.ktechpit.whatsie --settings
+
+[Desktop Action Quit]
+Name=Quit
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=whatsie com.ktechpit.whatsie --quit
+EOF
+    ok "WhatsApp: lanzador «WhatsApp · REI» instalado."
+    say "El tema se inyecta al abrir la app; no hay que escanear el QR de nuevo."
+}
+
+# ── Telegram ───────────────────────────────────────────────────────────
+apply_telegram() {
+    local tgz="$SHARE/telegram-theme/ReiAyanami.tdesktop-theme"
+    [ -f "$tgz" ] || { warn "No existe el tema de Telegram; se omite."; return 0; }
+
+    if ! command -v telegram-desktop >/dev/null 2>&1 \
+        && ! flatpak info org.telegram.desktop >/dev/null 2>&1; then
+        warn "Telegram Desktop no esta instalado; se omite su tema."
+        return 0
+    fi
+
+    ok "Telegram: tema preparado en $tgz"
+    say "Telegram no permite aplicar temas por consola. Para activarlo:"
+    say "  1. Abre Telegram y envia ese archivo a Mensajes guardados."
+    say "  2. Pulsa el archivo > «Apply this theme» > «Keep changes»."
+}
+
+# ── Ejecucion ──────────────────────────────────────────────────────────
+[ "$WITH_KITTY" -eq 1 ]    && apply_kitty
+[ "$WITH_BRAVE" -eq 1 ]    && apply_brave
+[ "$WITH_DISCORD" -eq 1 ]  && apply_discord
+[ "$WITH_OBS" -eq 1 ]      && apply_obs
+[ "$WITH_WHATSIRE" -eq 1 ] && apply_whatsie
+[ "$WITH_TELEGRAM" -eq 1 ] && apply_telegram
+
+printf '\n'
+ok "Temas de aplicaciones procesados."
+say "Brave y WhatsApp abren con el tema desde su lanzador del menu."
+say "Discord necesita Vencord; OBS se activa al reiniciarlo."
+say "Telegram se aplica manualmente desde Mensajes guardados."
+exit 0
