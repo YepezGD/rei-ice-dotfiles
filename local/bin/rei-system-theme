@@ -190,6 +190,7 @@ apply_grub() {
         sudo_run mkdir -p "$theme_dir"
         backup_root "$theme_dir/theme.txt"
         sudo_run cp -f "$ASSETS/grub-rei/theme.txt" "$theme_dir/theme.txt"
+        sudo_run touch "$theme_dir/.rei-ice"
         if [ -f "$GRUB_BG" ]; then
             sudo_run cp -f "$GRUB_BG" "$theme_dir/background.png"
         else
@@ -282,6 +283,7 @@ apply_plymouth() {
         backup_root "$dest"
         sudo_run rm -rf "$dest"
         sudo_run cp -a "$tmp/rei" "$dest"
+        sudo_run touch "$dest/.rei-ice"
         rm -rf "$tmp"
     else
         say "extraeria plymouth-rei.tar.gz en $dest"
@@ -324,6 +326,7 @@ apply_sddm() {
         sudo_run cp -f "$ASSETS/sddm-rei/theme.conf" "$dest/theme.conf"
         sudo_run cp -f "$ASSETS/sddm-rei/metadata.desktop" "$dest/metadata.desktop"
         sudo_run cp -f "$ASSETS/sddm-rei/"*.ttf "$dest/" 2>/dev/null || true
+        sudo_run touch "$dest/.rei-ice"
         if [ -f "$SDDM_BG" ]; then
             sudo_run cp -f "$SDDM_BG" "$dest/background.png"
         else

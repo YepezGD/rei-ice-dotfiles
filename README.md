@@ -341,6 +341,16 @@ rei-system-theme --all              # todo
 
 Los archivos originales quedan como `*.bak-rei`. Para desactivar el tema de GRUB, borra la línea `GRUB_THEME=` de `/etc/default/grub` y regenera la configuración.
 
+### Solo arranque y login (repo independiente)
+
+Si únicamente quieres el menú de GRUB, el splash de Plymouth y la pantalla SDDM/LightDM, sin el resto del escritorio, usa **[archcraft-rei-login](https://github.com/YepezGD/archcraft-rei-login)**:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/YepezGD/archcraft-rei-login/main/install.sh)"
+```
+
+Es autónomo, tiene `--dry-run` y su `uninstall.sh` restaura los `*.bak-rei` y solo elimina lo que instaló ese repositorio.
+
 ---
 
 ## Temas para aplicaciones
@@ -365,6 +375,17 @@ rei-app-themes --discord-patch       # ademas reparchar Vencord si Discord se ac
 ```
 
 El detalle de cada tema está en `~/.local/share/rei-ayanami/README.md`.
+
+### Steam + Millennium (repo independiente)
+
+El tema **Rei Ayanami** para Steam con [Millennium](https://steambrew.app/) vive en su propio repositorio: **[steam-rei-millennium](https://github.com/YepezGD/steam-rei-millennium)**.
+
+```bash
+# primero instala Millennium (Arch/CachyOS/Archcraft): yay -S millennium
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/YepezGD/steam-rei-millennium/main/install.sh)"
+```
+
+Detecta Steam nativo o Flatpak, copia el tema a `millennium/themes/ReiAyanami`, lo deja activo y respalda el anterior. Incluye `--uninstall` y notas sobre la CSP de Valve en tienda/comunidad.
 
 ### Kitty
 
